@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actualités — SDA Courtage</title>
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="sec" style="padding-top:56px">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><span>Actualités</span></nav>
+    <div class="head"><span class="kicker">Actualités de l'agence</span><h1 class="h1" style="font-size:clamp(36px,5vw,60px)">Toujours informés, <em>jamais pris de court.</em></h1></div>
+    <div class="grid g3" id="news"></div>
+  </div>
+</section>
+<section class="sec dark">
+  <div class="wrap grid g2" style="gap:64px;align-items:center">
+    <div class="head" style="margin:0">
+      <span class="kicker">En vidéo</span><h2 class="h2">L'agence <em>en mouvement.</em></h2>
+      <p class="lead">Nos conseils en format court : les démarches carte grise et comment nous joindre facilement.</p>
+      <a class="btn btn-white" style="align-self:flex-start" href="https://wa.me/590690137000" target="_blank" rel="noopener">Nous écrire sur WhatsApp →</a>
+    </div>
+    <div class="videos">
+      <figure style="margin:0;display:flex;flex-direction:column;gap:10px"><video src="assets/video/carte-grise.mp4" controls playsinline muted loop preload="metadata"></video><figcaption style="font-weight:700">Carte grise</figcaption></figure>
+      <figure style="margin:48px 0 0;display:flex;flex-direction:column;gap:10px"><video src="assets/video/contact.mp4" controls playsinline muted loop preload="metadata"></video><figcaption style="font-weight:700">Nous contacter</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="row between" style="align-items:flex-end;margin-bottom:28px"><h2 class="h2">Nos campagnes</h2><span class="muted">Cliquez sur une affiche pour l'agrandir</span></div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const { $, esc } = SDA;
+  $("#news").innerHTML = SDA.ACTUS.map((n) => `<article class="card">
+    <button class="thumb" data-zoom="${n.img}" data-alt="${esc(n.titre)}" aria-label="Agrandir l'affiche" style="border:none;padding:0;cursor:zoom-in"><img src="${n.img}" alt="" loading="lazy"></button>
+    <div class="body"><span class="news-date">${SDA.fmtDate(n.date)}</span><h3>${esc(n.titre)}</h3><p>${esc(n.texte)}</p></div></article>`).join("");
+  $("#gallery").innerHTML = SDA.CAMPAGNES.map(([t, img]) => `<button data-zoom="${img}" data-alt="${esc(t)}" aria-label="Agrandir : ${esc(t)}"><img src="${img}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("");
+});
+</script>
+</body>
+</html>

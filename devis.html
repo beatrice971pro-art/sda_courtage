@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devis gratuit en ligne — SDA Courtage</title>
+<meta name="description" content="Demandez votre devis d'assurance gratuit et sans engagement en 3 minutes : auto, habitation, mutuelle, décennale, RC Pro…">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="sec" style="padding-top:56px">
+  <div class="wrap grid" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start" id="devis-grid">
+    <div style="display:flex;flex-direction:column;gap:24px;position:sticky;top:110px">
+      <nav class="crumbs" aria-label="Fil d'Ariane" style="margin:0"><a href="index.html">Accueil</a><span>/</span><span>Devis</span></nav>
+      <span class="kicker line">Devis express</span>
+      <h1 class="h1" style="font-size:clamp(36px,4.6vw,58px)">Votre devis gratuit, <em>en 3 minutes.</em></h1>
+      <p class="lead">Gratuit et sans engagement. Un conseiller compare les offres de plusieurs assureurs et vous recontacte au moment qui vous arrange.</p>
+      <ul class="checklist"><li>Réponse rapide à toutes vos demandes</li><li>Profils malussés et résiliés étudiés</li><li>Particuliers, professionnels et entreprises</li></ul>
+      <div class="panel-sm" style="display:flex;gap:14px;align-items:center"><img src="assets/img/logo.jpg" alt="" style="width:56px;height:56px;border-radius:50%"><div><b>Pressé ?</b><br><a href="tel:+590690137000" style="font-weight:800">06 90 13 70 00</a> · <a href="https://wa.me/590690137000" target="_blank" rel="noopener" style="font-weight:800">WhatsApp</a></div></div>
+    </div>
+
+    <form class="panel" id="wiz" novalidate>
+      <ol class="stepper" style="padding:0;margin:0 0 20px"><li><span class="n">1</span>Besoin</li><li><span class="n">2</span>Détails</li><li><span class="n">3</span>Coordonnées</li><li><span class="n">4</span>Envoi</li></ol>
+      <div class="progress"><i></i></div>
+
+      <div class="step">
+        <h2 class="h3">Que souhaitez-vous assurer ?</h2>
+        <div class="f"><div class="choices" id="besoins"></div><span class="err-msg">Choisissez une assurance.</span></div>
+        <div class="form-nav"><span></span><button class="btn btn-red" data-next>Continuer →</button></div>
+      </div>
+
+      <div class="step">
+        <h2 class="h3">Quelques détails</h2>
+        <div class="f"><span class="lbl">Vous êtes</span><div class="pills">
+          <label class="choice"><input type="radio" name="statut" value="Particulier" data-label="Profil" checked><span>Particulier</span></label>
+          <label class="choice"><input type="radio" name="statut" value="Professionnel" data-label="Profil"><span>Professionnel</span></label>
+          <label class="choice"><input type="radio" name="statut" value="Entreprise" data-label="Profil"><span>Entreprise</span></label></div></div>
+        <div class="fgrid" id="blocs"></div>
+        <div class="f"><label for="echeance">Assuré actuellement ?</label><select class="input" id="echeance" name="echeance"><option value="">Choisir…</option><option>Non, première assurance</option><option>Oui, échéance dans moins de 2 mois</option><option>Oui, échéance plus lointaine</option><option>Résilié / sans assurance actuellement</option></select></div>
+        <div class="f"><label for="msg">Précisions</label><textarea class="input" id="msg" name="msg" placeholder="Garanties souhaitées, budget, questions…"></textarea></div>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Retour</button><button class="btn btn-red" data-next>Continuer →</button></div>
+      </div>
+
+      <div class="step">
+        <h2 class="h3">Comment vous recontacter ?</h2>
+        <div class="fgrid">
+          <div class="f"><label for="nom">Nom et prénom <span class="req">*</span></label><input class="input" id="nom" name="nom" required autocomplete="name"><span class="err-msg">Champ obligatoire.</span></div>
+          <div class="f"><label for="tel">Téléphone <span class="req">*</span></label><input class="input" type="tel" id="tel" name="tel" required data-tel autocomplete="tel" placeholder="0690 00 00 00"><span class="err-msg">Numéro à 10 chiffres.</span></div>
+          <div class="f"><label for="email">E-mail</label><input class="input" type="email" id="email" name="email" autocomplete="email"><span class="err-msg">Adresse e-mail invalide.</span></div>
+          <div class="f"><label for="ville">Commune</label><input class="input" id="ville" name="ville" autocomplete="address-level2" placeholder="Les Abymes…"></div>
+        </div>
+        <div class="f"><span class="lbl">Je préfère être recontacté par</span><div class="pills">
+          <label class="choice"><input type="radio" name="canal" value="Appel" data-label="Recontact" checked><span>Appel</span></label>
+          <label class="choice"><input type="radio" name="canal" value="WhatsApp" data-label="Recontact"><span>WhatsApp</span></label>
+          <label class="choice"><input type="radio" name="canal" value="E-mail" data-label="Recontact"><span>E-mail</span></label></div></div>
+        <div class="f"><span class="lbl">De préférence</span><div class="pills">
+          <label class="choice"><input type="radio" name="creneau" value="Matin" data-label="Créneau" checked><span>Matin</span></label>
+          <label class="choice"><input type="radio" name="creneau" value="Après-midi" data-label="Créneau"><span>Après-midi</span></label>
+          <label class="choice"><input type="radio" name="creneau" value="Peu importe" data-label="Créneau"><span>Peu importe</span></label></div></div>
+        <label class="check f"><input type="checkbox" required name="rgpd"> J'accepte que SDA Courtage utilise ces informations pour établir mon devis et me recontacter. <span class="err-msg">Obligatoire.</span></label>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Retour</button><button class="btn btn-red" data-next>Voir le récapitulatif →</button></div>
+      </div>
+
+      <div class="step">
+        <h2 class="h3">Vérifiez et envoyez</h2>
+        <div id="recap"></div>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Modifier</button><button class="btn btn-red btn-lg" id="send">Valider ma demande</button></div>
+      </div>
+
+      <div class="step" id="done">
+        <div class="success">
+          <h2 class="h3">Votre demande de devis est prête</h2>
+          <p class="muted" style="margin:0">Votre numéro de dossier :</p>
+          <span class="ref" id="ref"></span>
+          <div id="send-res" role="status"></div>
+          <p class="muted" style="margin:0;max-width:520px">Un conseiller vous recontacte rapidement. Rappelez ce numéro lorsque vous nous contactez.</p>
+          <div class="row" style="justify-content:center"><a class="btn btn-line" id="d-sub">Souscrire directement</a></div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+<style>@media (max-width:1080px){#devis-grid{grid-template-columns:minmax(0,1fr)!important}#devis-grid>div:first-child{position:static!important}}</style>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/wizard.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const { $, $$, esc } = SDA;
+  const form = $("#wiz");
+  const opts = SDA.OFFRES.map((o) => [o.id, o.nom]).concat([["autre", "Autre besoin"]]);
+  $("#besoins").innerHTML = opts.map(([id, n]) => `<label class="choice"><input type="radio" name="besoin" value="${id}" data-label="Besoin" required><span>${esc(n)}</span></label>`).join("");
+  const pre = SDA.param("offre"); if (pre) { const r = $(`[name=besoin][value="${pre}"]`); if (r) r.checked = true; }
+  const situation = SDA.param("situation");
+
+  const current = () => { const v = ($("[name=besoin]:checked") || {}).value; return SDA.offre(v); };
+  let data = {};
+  SDA.wizard(form, {
+    onStep: (i) => {
+      if (i === 1) {
+        const o = current();
+        const ids = o ? o.questions.filter((q) => q !== "malus" || true) : [];
+        if ($("#blocs").dataset.for !== (o ? o.id : "autre")) {
+          $("#blocs").innerHTML = SDA.blocs(ids); $("#blocs").dataset.for = o ? o.id : "autre";
+          if (o && o.cat === "pro") { const r = $("[name=statut][value=Professionnel]"); if (r) r.checked = true; }
+          if (situation) situation.split(", ").forEach((s) => { $$("[name=situation]").forEach((c) => { if (c.value.startsWith(s.split(" ")[0])) c.checked = true; }); });
+        }
+      }
+      if (i === 3) {
+        const o = current();
+        data = Object.assign({ "Assurance": o ? o.nom : "Autre besoin" }, SDA.collect(form));
+        delete data["Besoin"]; delete data["rgpd"];
+        $("#recap").innerHTML = SDA.recapHTML(data);
+      }
+    }
+  });
+
+  $("#send").addEventListener("click", (e) => {
+    e.preventDefault();
+    const o = current(), ref = SDA.newRef("DEV");
+    $("#ref").textContent = ref;
+    SDA.sendButtons($("#send-res"), { titre: "Demande de devis", ref, details: data });
+    $("#d-sub").href = o ? `souscrire.html?offre=${o.id}` : "assurances.html";
+    $$(".step", form).forEach((s) => s.classList.remove("on")); $("#done").classList.add("on");
+    $$(".stepper li", form).forEach((l) => { l.classList.remove("on"); l.classList.add("done"); $(".n", l).textContent = "✓"; });
+    $(".progress i", form).style.width = "100%";
+  });
+});
+</script>
+</body>
+</html>
