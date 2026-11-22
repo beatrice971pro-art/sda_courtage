@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nos assurances — SDA Courtage</title>
+<meta name="description" content="Toutes les assurances proposées par SDA Courtage : auto, habitation, mutuelle santé, prévoyance, obsèques, voyage, décennale, RC Pro, flottes de location.">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="sec" style="padding-top:64px">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><span>Nos assurances</span></nav>
+    <div class="row between" style="align-items:flex-end;gap:24px;margin-bottom:36px">
+      <div class="head" style="margin:0">
+        <span class="kicker">Nos assurances</span>
+        <h1 class="h1" style="font-size:clamp(38px,5vw,60px)">Trouvez votre assurance, <em>souscrivez en ligne.</em></h1>
+      </div>
+    </div>
+    <div class="row between" style="gap:16px;margin-bottom:32px">
+      <div class="filters" role="group" aria-label="Filtrer les offres">
+        <button data-f="tous" aria-pressed="true">Toutes</button>
+        <button data-f="part" aria-pressed="false">Particuliers</button>
+        <button data-f="pro" aria-pressed="false">Professionnels</button>
+      </div>
+      <div class="f" style="min-width:280px;flex:0 1 360px">
+        <label for="q" class="sr">Rechercher une assurance</label>
+        <input id="q" class="input" type="search" placeholder="Rechercher : auto, santé, chantier…">
+      </div>
+    </div>
+    <p class="muted" id="count" aria-live="polite" style="margin:0 0 20px"></p>
+    <div class="grid g3" id="offers"></div>
+    <div class="empty panel-sm" id="none" hidden>Aucune assurance ne correspond. <a href="devis.html?offre=autre">Décrivez-nous votre besoin</a>, nous trouverons une solution.</div>
+  </div>
+</section>
+<section style="padding-bottom:100px">
+  <div class="wrap"><div class="cta">
+    <div style="display:flex;flex-direction:column;gap:10px"><h2>Vous ne savez pas quelle assurance choisir ?</h2><span style="color:#FFE3E6;font-size:17px">Un conseiller vous oriente gratuitement.</span></div>
+    <div class="row"><a class="btn btn-white btn-lg" href="devis.html">Être conseillé</a><a class="btn btn-lg" href="https://wa.me/590690137000" target="_blank" rel="noopener" style="border-color:#fff;color:#fff">WhatsApp</a></div>
+  </div></div>
+</section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const { $, $$ } = SDA;
+  let f = SDA.param("cat") || "tous", q = "";
+  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const render = () => {
+    $$("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === f));
+    const list = SDA.OFFRES.filter((o) => (f === "tous" || o.cat === f) && (!q || norm([o.nom, o.tag, o.resume, o.texte].join(" ")).includes(norm(q))));
+    $("#offers").innerHTML = list.map(SDA.offerCard).join("");
+    $("#none").hidden = list.length > 0;
+    $("#count").textContent = `${list.length} assurance${list.length > 1 ? "s" : ""}`;
+  };
+  $$("[data-f]").forEach((b) => b.addEventListener("click", () => { f = b.dataset.f; render(); }));
+  $("#q").addEventListener("input", (e) => { q = e.target.value.trim(); render(); });
+  render();
+});
+</script>
+</body>
+</html>

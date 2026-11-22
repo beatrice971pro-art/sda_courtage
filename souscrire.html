@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Souscrire en ligne — SDA Courtage</title>
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="sec" style="padding-top:56px">
+  <div class="wrap" style="max-width:1000px">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><a href="assurances.html">Nos assurances</a><span>/</span><span>Souscription</span></nav>
+    <div class="head"><span class="kicker">Souscription en ligne</span><h1 class="h1" style="font-size:clamp(34px,4.6vw,56px)">Souscrire <em id="h-offre">votre assurance</em></h1>
+      <p class="lead">Environ 5 minutes. Votre demande de souscription est vérifiée par un conseiller SDA Courtage qui vous recontacte pour valider le contrat et l'attestation.</p></div>
+
+    <form class="panel" id="wiz" novalidate>
+      <ol class="stepper" style="padding:0;margin:0 0 20px"><li><span class="n">1</span>Formule</li><li><span class="n">2</span>Vos informations</li><li><span class="n">3</span>Votre besoin</li><li><span class="n">4</span>Pièces</li><li><span class="n">5</span>Signature</li></ol>
+      <div class="progress"><i></i></div>
+
+      <!-- 1. Formule -->
+      <div class="step">
+        <h2 class="h3">Votre assurance et votre formule</h2>
+        <div class="f"><label for="offre">Assurance <span class="req">*</span></label><select class="input" id="offre" name="offre" required></select><span class="err-msg">Choisissez une assurance.</span></div>
+        <div class="f"><span class="lbl">Formule <span class="req">*</span></span><div class="choices" id="formules" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div><span class="err-msg">Choisissez une formule.</span></div>
+        <div class="fgrid">
+          <div class="f"><label for="effet">Date d'effet souhaitée <span class="req">*</span></label><input class="input" type="date" id="effet" name="effet" required><span class="err-msg">Indiquez une date.</span></div>
+          <div class="f"><label for="fract">Paiement</label><select class="input" id="fract" name="fract"><option>Mensuel (prélèvement)</option><option>Trimestriel</option><option>Annuel</option></select></div>
+        </div>
+        <div class="form-nav"><a class="btn btn-line" href="assurances.html">← Changer d'assurance</a><button class="btn btn-red" data-next>Continuer →</button></div>
+      </div>
+
+      <!-- 2. Souscripteur -->
+      <div class="step">
+        <h2 class="h3">Vos informations</h2>
+        <div class="f"><span class="lbl">Vous souscrivez en tant que</span>
+          <div class="pills"><label class="choice"><input type="radio" name="qualite" value="Particulier" data-label="Qualité" checked><span>Particulier</span></label><label class="choice"><input type="radio" name="qualite" value="Professionnel" data-label="Qualité"><span>Professionnel</span></label><label class="choice"><input type="radio" name="qualite" value="Entreprise" data-label="Qualité"><span>Entreprise</span></label></div></div>
+        <div class="fgrid">
+          <div class="f"><label for="civ">Civilité</label><select class="input" id="civ" name="civ"><option>Madame</option><option>Monsieur</option></select></div>
+          <div class="f"><label for="naiss">Date de naissance <span class="req">*</span></label><input class="input" type="date" id="naiss" name="naiss" required autocomplete="bday"><span class="err-msg">Champ obligatoire.</span></div>
+          <div class="f"><label for="nom">Nom <span class="req">*</span></label><input class="input" id="nom" name="nom" required autocomplete="family-name"><span class="err-msg">Champ obligatoire.</span></div>
+          <div class="f"><label for="prenom">Prénom <span class="req">*</span></label><input class="input" id="prenom" name="prenom" required autocomplete="given-name"><span class="err-msg">Champ obligatoire.</span></div>
+          <div class="f"><label for="tel">Téléphone <span class="req">*</span></label><input class="input" type="tel" id="tel" name="tel" required data-tel autocomplete="tel" placeholder="0690 00 00 00"><span class="err-msg">Numéro à 10 chiffres.</span></div>
+          <div class="f"><label for="email">E-mail <span class="req">*</span></label><input class="input" type="email" id="email" name="email" required autocomplete="email"><span class="err-msg">Adresse e-mail valide requise.</span></div>
+          <div class="f full"><label for="adr">Adresse <span class="req">*</span></label><input class="input" id="adr" name="adr" required autocomplete="street-address"><span class="err-msg">Champ obligatoire.</span></div>
+          <div class="f"><label for="cp">Code postal <span class="req">*</span></label><input class="input" id="cp" name="cp" required inputmode="numeric" autocomplete="postal-code" placeholder="971.."><span class="err-msg">Champ obligatoire.</span></div>
+          <div class="f"><label for="ville">Commune <span class="req">*</span></label><input class="input" id="ville" name="ville" required list="communes" autocomplete="address-level2"><span class="err-msg">Champ obligatoire.</span></div>
+        </div>
+        <datalist id="communes"><option>Les Abymes</option><option>Pointe-à-Pitre</option><option>Baie-Mahault</option><option>Le Gosier</option><option>Sainte-Anne</option><option>Saint-François</option><option>Le Moule</option><option>Morne-à-l'Eau</option><option>Petit-Bourg</option><option>Lamentin</option><option>Sainte-Rose</option><option>Capesterre-Belle-Eau</option><option>Basse-Terre</option><option>Saint-Claude</option><option>Gourbeyre</option><option>Trois-Rivières</option><option>Goyave</option><option>Anse-Bertrand</option><option>Port-Louis</option><option>Petit-Canal</option><option>Deshaies</option><option>Pointe-Noire</option><option>Bouillante</option><option>Vieux-Habitants</option><option>Grand-Bourg</option><option>Saint-Martin</option><option>Saint-Barthélemy</option></datalist>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Retour</button><button class="btn btn-red" data-next>Continuer →</button></div>
+      </div>
+
+      <!-- 3. Questions spécifiques -->
+      <div class="step">
+        <h2 class="h3">Votre besoin</h2>
+        <div class="fgrid" id="blocs"></div>
+        <div class="f"><label for="precisions">Précisions pour votre conseiller</label><textarea class="input" id="precisions" name="precisions" placeholder="Contrat actuel, échéance, garanties souhaitées…"></textarea></div>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Retour</button><button class="btn btn-red" data-next>Continuer →</button></div>
+      </div>
+
+      <!-- 4. Pièces -->
+      <div class="step">
+        <h2 class="h3">Vos pièces justificatives</h2>
+        <div id="pieces" style="display:flex;flex-direction:column;gap:12px"></div>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Retour</button><button class="btn btn-red" data-next>Continuer →</button></div>
+      </div>
+
+      <!-- 5. Signature -->
+      <div class="step">
+        <h2 class="h3">Vérification et signature</h2>
+        <div id="recap"></div>
+        <div class="f"><span class="lbl">Signature <span class="req">*</span></span>
+          <canvas class="sig" id="sig" aria-label="Zone de signature : signez avec la souris ou le doigt"></canvas>
+          <div class="row between"><span class="hint">Signez avec la souris ou le doigt.</span><button type="button" class="btn btn-sm" id="sig-clear" style="color:var(--ink)">Effacer</button></div>
+          <span class="err-msg" id="sig-err">Merci de signer votre demande.</span></div>
+        <label class="check f"><input type="checkbox" required name="c1"> Je certifie l'exactitude des informations fournies. Toute fausse déclaration peut entraîner la nullité du contrat. <span class="err-msg">Obligatoire.</span></label>
+        <label class="check f"><input type="checkbox" required name="c2"> J'accepte que SDA Courtage traite mes données pour étudier ma demande et me recontacter (voir <a href="mentions.html" target="_blank">confidentialité</a>). <span class="err-msg">Obligatoire.</span></label>
+        <label class="check"><input type="checkbox" name="c3"> Je souhaite recevoir les actualités et conseils de SDA Courtage.</label>
+        <div class="form-nav"><button class="btn btn-line" data-prev>← Retour</button><button class="btn btn-red btn-lg" id="send">Valider ma demande</button></div>
+      </div>
+
+      <!-- 6. Envoi -->
+      <div class="step" id="done">
+        <div class="success">
+          <h2 class="h3">Votre demande de souscription est prête</h2>
+          <p class="muted" style="margin:0;max-width:560px">Votre numéro de dossier :</p>
+          <span class="ref" id="ref"></span>
+          <div id="send-res" role="status"></div>
+          <p class="muted" style="margin:0;max-width:560px">Un conseiller vérifie votre dossier et vous recontacte rapidement pour finaliser votre contrat. Pensez à nous envoyer vos pièces justificatives en rappelant ce numéro.</p>
+          <div class="row" style="justify-content:center"><button type="button" class="btn btn-line" onclick="window.print()">Imprimer le récapitulatif</button></div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/wizard.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const { $, $$, esc } = SDA;
+  const form = $("#wiz");
+  const sel = $("#offre");
+  sel.innerHTML = `<option value="">Choisir…</option>` + ["part", "pro"].map((c) => `<optgroup label="${c === "pro" ? "Professionnels" : "Particuliers"}">${SDA.OFFRES.filter((o) => o.cat === c).map((o) => `<option value="${o.id}">${esc(o.nom)}</option>`).join("")}</optgroup>`).join("");
+
+  const setOffre = (id, formule) => {
+    const o = SDA.offre(id);
+    $("#h-offre").textContent = o ? o.nom.toLowerCase() : "votre assurance";
+    $("#formules").innerHTML = o ? o.formules.map((f, i) => `<label class="choice"><input type="radio" name="formule" value="${esc(f.nom)}" data-label="Formule" required ${(formule ? f.nom === formule : f.best) ? "checked" : ""}><span style="flex-direction:column;align-items:flex-start;gap:4px"><b>${esc(f.nom)}</b><small class="muted" style="font-weight:500">${esc(f.gar.slice(0, 2).join(" · "))}</small></span></label>`).join("") : `<p class="muted">Choisissez d'abord une assurance.</p>`;
+    $("#blocs").innerHTML = o ? SDA.blocs(o.questions) : "";
+    $("#pieces").innerHTML = o ? `<p class="muted" style="margin:0">Cochez les pièces que vous avez déjà sous la main :</p>
+      <div class="choices" style="grid-template-columns:minmax(0,1fr)">${o.pieces.map((p) => `<label class="choice"><input type="checkbox" name="pieces" value="${esc(p)}"><span>${esc(p)}</span></label>`).join("")}</div>
+      <div class="panel-sm" style="background:var(--cream)"><b>Comment nous les transmettre ?</b><br><span class="muted">Juste après l'envoi de votre demande, dans la même conversation WhatsApp, envoyez une photo de chaque pièce. Par e-mail, joignez-les à votre message avant d'appuyer sur Envoyer. Vous pouvez aussi les déposer à l'agence.</span></div>` : "";
+  };
+  sel.addEventListener("change", () => setOffre(sel.value));
+  const pre = SDA.param("offre");
+  if (pre && SDA.offre(pre)) { sel.value = pre; setOffre(pre, SDA.param("formule")); } else setOffre("");
+
+  const loc = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  const d = new Date(); $("#effet").min = loc(d); d.setDate(d.getDate() + 1); $("#effet").value = loc(d);
+
+  /* Signature */
+  const cv = $("#sig"), ctx = cv.getContext("2d"); let drawing = false, signed = false;
+  const fit = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; cv.width = r.width * 2; cv.height = r.height * 2; ctx.scale(2, 2); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#161414"; signed = false; };
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", (e) => { drawing = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); });
+  cv.addEventListener("pointermove", (e) => { if (!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); signed = true; $("#sig-err").closest(".f").classList.remove("has-err"); });
+  cv.addEventListener("pointerup", () => (drawing = false));
+  $("#sig-clear").addEventListener("click", () => { ctx.clearRect(0, 0, cv.width, cv.height); signed = false; });
+
+  let data = {};
+  const build = () => {
+    const o = SDA.offre(sel.value);
+    const all = SDA.collect(form);
+    delete all["Assurance"];
+    const have = $$("[name=pieces]:checked").map((c) => c.value);
+    delete all["pieces"];
+    const pieces = o.pieces.map((p) => `${p} : ${have.includes(p) ? "prête" : "à fournir"}`).join(" | ");
+    data = Object.assign({ "Assurance": o.nom }, all, { "Pièces": pieces });
+    ["c1", "c2", "c3"].forEach((k) => delete data[k]);
+    if ($("[name=c3]").checked) data["Actualités"] = "Accepte de recevoir les actualités";
+    return data;
+  };
+
+  SDA.wizard(form, {
+    onStep: (i) => { if (i === 4) { $("#recap").innerHTML = SDA.recapHTML(build()); requestAnimationFrame(fit); } }
+  });
+
+  $("#send").addEventListener("click", (e) => {
+    e.preventDefault();
+    const ok = SDA.validate(e.currentTarget.closest(".step"));
+    if (!signed) { $("#sig-err").closest(".f").classList.add("has-err"); return; }
+    if (!ok) return;
+    const ref = SDA.newRef("SOU");
+    data["Signature électronique"] = `Signée en ligne le ${new Date().toLocaleString("fr-FR", { timeZone: SDA.CONFIG.timezone })}`;
+    $("#ref").textContent = ref;
+    SDA.sendButtons($("#send-res"), { titre: "Demande de souscription", ref, details: data });
+    $$(".step", form).forEach((s) => s.classList.remove("on")); $("#done").classList.add("on");
+    $$(".stepper li", form).forEach((l) => { l.classList.remove("on"); l.classList.add("done"); $(".n", l).textContent = "✓"; });
+    $(".progress i", form).style.width = "100%";
+    form.scrollIntoView({ behavior: "smooth" });
+  });
+});
+</script>
+</body>
+</html>

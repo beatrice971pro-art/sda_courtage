@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assurance — SDA Courtage</title>
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="sec" style="padding-top:56px">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><a href="assurances.html">Nos assurances</a><span>/</span><span id="crumb"></span></nav>
+    <div class="offer-grid">
+      <div style="display:flex;flex-direction:column;gap:28px">
+        <span class="tag" id="tag"></span>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span class="lbl muted" id="nom" style="font-size:16px"></span>
+          <h1 class="h1" id="titre" style="font-size:clamp(38px,5vw,64px)"></h1>
+        </div>
+        <p class="lead" id="texte"></p>
+        <div class="row"><a class="btn btn-red btn-lg" id="sub">Souscrire en ligne</a><a class="btn btn-line btn-lg" id="dev">Demander un devis</a></div>
+
+        <div style="display:flex;flex-direction:column;gap:18px;margin-top:20px">
+          <h2 class="h3">Nos formules</h2>
+          <p class="muted" style="margin:0">Tarif personnalisé après étude de votre profil — nous comparons plusieurs assureurs pour vous.</p>
+          <div class="formulas" id="formules"></div>
+        </div>
+
+        <div class="panel-sm" style="display:flex;flex-direction:column;gap:16px">
+          <h2 class="h3" style="font-size:24px">Pièces à fournir pour la souscription</h2>
+          <ul class="checklist" id="pieces"></ul>
+          <p class="hint" style="margin:0">Vous pourrez les joindre directement en ligne lors de la souscription (photo ou PDF).</p>
+        </div>
+      </div>
+      <aside style="display:flex;flex-direction:column;gap:20px;position:sticky;top:110px">
+        <button class="poster" id="poster"><img alt=""></button>
+        <div class="panel-sm dark" style="border:none;display:flex;flex-direction:column;gap:12px">
+          <b>Une question avant de vous lancer ?</b>
+          <a class="btn btn-green" id="wa" target="_blank" rel="noopener">Poser ma question sur WhatsApp</a>
+          <a class="btn btn-line" href="tel:+590690137000">06 90 13 70 00</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+<section class="sec sand">
+  <div class="wrap"><div class="head"><span class="kicker">À découvrir aussi</span><h2 class="h2">Autres assurances</h2></div><div class="grid g3" id="others"></div></div>
+</section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const { $, esc } = SDA;
+  const o = SDA.offre(SDA.param("id")) || SDA.OFFRES[0];
+  document.title = `${o.nom} — SDA Courtage`;
+  $("#crumb").textContent = o.nom; $("#tag").textContent = o.tag; $("#tag").classList.toggle("pro", o.cat === "pro");
+  $("#nom").textContent = o.nom; $("#titre").textContent = o.accroche; $("#texte").textContent = o.texte;
+  $("#sub").href = `souscrire.html?offre=${o.id}`; $("#dev").href = `devis.html?offre=${o.id}`;
+  $("#formules").innerHTML = o.formules.map((f) => `<div class="formula ${f.best ? "best" : ""}">
+    ${f.best ? '<span class="tag" style="font-size:11px">La plus choisie</span>' : ""}
+    <h4>${esc(f.nom)}</h4><ul>${f.gar.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+    <a class="btn ${f.best ? "btn-red" : "btn-line"} btn-sm" style="margin-top:auto" href="souscrire.html?offre=${o.id}&formule=${encodeURIComponent(f.nom)}">Choisir ${esc(f.nom)}</a></div>`).join("");
+  $("#pieces").innerHTML = o.pieces.map((p) => `<li>${esc(p)}</li>`).join("");
+  const pst = $("#poster"); pst.dataset.zoom = o.img; pst.dataset.alt = o.nom; pst.setAttribute("aria-label", `Agrandir l'affiche ${o.nom}`); $("img", pst).src = o.img;
+  $("#wa").href = SDA.waLink(`Bonjour SDA Courtage, j'ai une question sur l'offre « ${o.nom} ».`);
+  $("#others").innerHTML = SDA.OFFRES.filter((x) => x.id !== o.id && x.cat === o.cat).slice(0, 3).map(SDA.offerCard).join("");
+});
+</script>
+</body>
+</html>
