@@ -52,7 +52,7 @@ Au quotidien : dans l'espace équipe (`admin.html`). Les valeurs par défaut res
 
 ## Avant la mise en ligne
 1. ORIAS (25000790), RCS/SIREN (938 786 514) et forme juridique sont renseignés. Restent à compléter dans `mentions.html` :
-   région du projet Supabase, médiateur, règlement du jeu concours.
+   médiateur, règlement du jeu concours.
 2. Vérifier les formules et pièces proposées pour l'auto, l'habitation, la prévoyance et le voyage.
 
 ## Prévisualiser en local
