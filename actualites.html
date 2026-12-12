@@ -39,14 +39,16 @@
 </section>
 </main>
 <script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cms.js"></script>
 <script src="js/app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+SDA.onReady(() => {
   const { $, esc } = SDA;
   $("#news").innerHTML = SDA.ACTUS.map((n) => `<article class="card">
     <button class="thumb" data-zoom="${n.img}" data-alt="${esc(n.titre)}" aria-label="Agrandir l'affiche" style="border:none;padding:0;cursor:zoom-in"><img src="${n.img}" alt="" loading="lazy"></button>
-    <div class="body"><span class="news-date">${SDA.fmtDate(n.date)}</span><h3>${esc(n.titre)}</h3><p>${esc(n.texte)}</p></div></article>`).join("");
-  $("#gallery").innerHTML = SDA.CAMPAGNES.map(([t, img]) => `<button data-zoom="${img}" data-alt="${esc(t)}" aria-label="Agrandir : ${esc(t)}"><img src="${img}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("");
+    <div class="body"><span class="news-date">${SDA.fmtDate(n.date)}</span><h3>${esc(n.titre)}</h3><p>${esc(n.texte)}</p>${n.lien ? `<a class="btn btn-red btn-sm" style="align-self:flex-start;margin-top:auto" href="${esc(n.lien)}">${esc(n.lienTexte || "En savoir plus")} →</a>` : ""}</div></article>`).join("");
+  $("#gallery").innerHTML = SDA.CAMPAGNES.map(({ titre: t, img }) => `<button data-zoom="${img}" data-alt="${esc(t)}" aria-label="Agrandir : ${esc(t)}"><img src="${img}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("");
 });
 </script>
 </body>

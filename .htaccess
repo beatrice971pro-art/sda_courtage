@@ -1,0 +1,9 @@
+# Hébergement Apache (OVH, o2switch…) : HTTPS obligatoire et sans « www »
+RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://sda-courtage.fr%{REQUEST_URI} [L,R=301]
+<Files "admin.html">
+  Header set X-Robots-Tag "noindex, nofollow"
+</Files>
+Header set X-Content-Type-Options "nosniff"
