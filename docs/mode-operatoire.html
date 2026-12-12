@@ -98,15 +98,15 @@
 </ol>
 
 <h3><span class="step">3</span>Renseigner <code>js/config.js</code></h3>
-<p>Adresse du projet : bouton vert <b>Connect</b> en haut, ou <b>Settings → Data API</b> (forme <code>https://&lt;Project ID&gt;.supabase.co</code>). Clé : <b>Settings → API Keys</b> → onglet <b>Legacy API Keys</b> → clé <b>anon public</b> (commence par <code>eyJ</code> ; jamais la clé <i>service_role</i>, ni la clé <code>sb_publishable_…</code>).</p>
+<p>Adresse du projet : bouton vert <b>Connect</b> en haut, ou <b>Settings → Data API</b> (forme <code>https://&lt;Project ID&gt;.supabase.co</code>). Clé : <b>Settings → API Keys</b> → rubrique <b>Publishable key</b> → ligne <b>default</b> → bouton <b>copier</b> (clé qui commence par <code>sb_publishable_</code>). Ne jamais utiliser une clé <i>secret</i> (<code>sb_secret_…</code>) ni <i>service_role</i>. Les anciennes clés « Legacy » disparaissent début 2027 : ne pas les utiliser.</p>
 <pre>window.SDA_SUPABASE = {
   url: "https://xxxxxxxx.supabase.co",      // Project URL
-  anonKey: "eyJhbGciOi...",                  // clé anon public
+  anonKey: "sb_publishable_xxxxxxxx...",     // Publishable key
   schema: "sda_courtage",                    // ne pas changer
   bucket: "sda-courtage",
   siteUrl: "https://sda-courtage.fr"
 };</pre>
-<p class="small">La clé « anon » est publique par conception ; la sécurité repose sur les règles RLS du script (testées pour chaque rôle).</p>
+<p class="small">La clé « publishable » est publique par conception ; la sécurité repose sur les règles RLS du script (testées pour chaque rôle).</p>
 
 <h3><span class="step">4</span>Hébergement sur GitHub Pages et nom de domaine sda-courtage.fr</h3>
 <p>Comme les autres sites clients, le site est publié par <b>GitHub Pages</b> depuis le dépôt <code>beatrice971pro-art/sda_courtage</code>. Il n'y a rien à téléverser à la main : GitHub publie le contenu de la branche choisie.</p>

@@ -19,7 +19,7 @@ pour l'outil de gestion de l'agence : elle n'est pas archivée sur le site.
 ## Fichiers ajoutés
 - `js/config.js` : adresse du projet Supabase et clé publique (à renseigner).
 - `js/cms.js` : lecture du contenu publié, enregistrement des demandes, créneaux déjà réservés.
-- `admin.html`, `js/admin.js`, `css/admin.css`, `js/vendor/supabase.js` (supabase-js 2.45.4).
+- `admin.html`, `js/admin.js`, `css/admin.css`, `js/vendor/supabase.js` (supabase-js 2.119.2).
 - `supabase/schema.sql` : tables, règles de sécurité (RLS), bucket d'images, comptes de l'équipe.
 - `robots.txt`, `sitemap.xml`, `CNAME` (domaine GitHub Pages) et `.nojekyll` (publication des fichiers tels quels).
 
