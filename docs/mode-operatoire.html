@@ -92,8 +92,8 @@
   <li><b>Authentication → URL Configuration → Redirect URLs</b> → ajouter :<br>
     <code>https://sda-courtage.fr/admin.html</code> et <code>https://www.sda-courtage.fr/admin.html</code></li>
   <li><b>Ne pas modifier la « Site URL »</b> : elle est commune à tous les sites du projet. L'espace équipe SDA indique lui-même son adresse de retour, d'où l'ajout ci-dessus.</li>
-  <li><b>Authentication → Providers → Email</b> : laisser <b>Confirm email</b> activé (indispensable : les droits sont attribués selon l'adresse e-mail vérifiée).</li>
-  <li>E-mails de connexion : si le projet utilise encore l'envoi d'e-mails par défaut de Supabase (quelques e-mails par heure seulement), configurer un SMTP (<b>Project Settings → Authentication → SMTP</b>), comme pour les autres sites clients.</li>
+  <li><b>Authentication → Sign In / Providers</b> (rubrique Configuration), bloc <b>User Signups</b> : laisser <b>Confirm email</b> activé (indispensable : les droits sont attribués selon l'adresse e-mail vérifiée).</li>
+  <li>E-mails de connexion : <b>Authentication → Emails</b> (rubrique Notifications) → onglet <b>SMTP Settings</b>. Si aucun SMTP n'est configuré, Supabase n'envoie que quelques e-mails par heure : ce n'est pas bloquant si les comptes sont créés avec un mot de passe (étape 5), mais nécessaire pour « Recevoir un lien de connexion » et « Mot de passe oublié ».</li>
 </ol>
 
 <h3><span class="step">3</span>Renseigner <code>js/config.js</code></h3>
@@ -136,7 +136,7 @@
 <p>Les rôles sont déjà enregistrés par le script. Il reste à créer le compte de connexion de chacune :</p>
 <ul>
   <li><b>Méthode simple</b> : chaque personne ouvre <code>https://sda-courtage.fr/admin.html</code>, saisit son e-mail et clique <b>« Recevoir un lien de connexion »</b>. Puis, une fois connectée : <b>Mon compte → Changer mon mot de passe</b>.</li>
-  <li><b>Si les inscriptions sont fermées</b> sur le projet (Authentication → Sign In / Providers → « Allow new users to sign up » désactivé) : Supabase → <b>Authentication → Users → Add user → Create new user</b>, cocher <b>Auto Confirm User</b>. La personne utilise ensuite <b>« Première connexion / mot de passe oublié »</b> sur admin.html pour choisir son mot de passe.</li>
+  <li><b>Si les inscriptions sont fermées</b> sur le projet (Authentication → Sign In / Providers → bloc User Signups → « Allow new users to sign up » désactivé) : Supabase → <b>Authentication → Users → Add user → Create new user</b>, cocher <b>Auto Confirm User</b>. La personne utilise ensuite <b>« Première connexion / mot de passe oublié »</b> sur admin.html pour choisir son mot de passe.</li>
   <li>Si vous avez déjà un compte dans le projet (autres sites), il suffit : votre e-mail est reconnu comme super admin.</li>
 </ul>
 
