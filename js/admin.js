@@ -26,7 +26,7 @@
     return;
   }
 
-  const sb = window.supabase.createClient(K.url, K.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const sb = window.supabase.createClient(K.url, K.anonKey, { db: { schema: SDA.SCHEMA || "sda_courtage" }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const redirect = location.origin + location.pathname;
   let me = null;          // { email, nom, role }
   let C = {};             // contenu en base { cle: { valeur, modifie_le, modifie_par } }
@@ -36,12 +36,12 @@
   window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
   async function loadContenu() {
-    const { data, error } = await sb.from("sda_contenu").select("cle,valeur,modifie_le,modifie_par");
+    const { data, error } = await sb.from("contenu").select("cle,valeur,modifie_le,modifie_par");
     if (error) { toast("Lecture du contenu impossible : " + error.message, true); return; }
     C = {}; data.forEach((r) => (C[r.cle] = r));
   }
   async function saveVal(k, v, msg) {
-    const { error } = await sb.from("sda_contenu").upsert({ cle: k, valeur: v });
+    const { error } = await sb.from("contenu").upsert({ cle: k, valeur: v });
     if (error) { toast("Enregistrement refusé : " + error.message, true); return false; }
     C[k] = { valeur: clone(v), modifie_le: new Date().toISOString(), modifie_par: me.email };
     dirty = false; toast(msg || "Enregistré : c'est en ligne sur le site."); return true;
@@ -98,7 +98,7 @@
     if (recovering) { show("login"); $("#login-form").hidden = true; $("#newpass-form").hidden = false; return; }
     if (!session) { show("login"); return; }
     const email = (session.user.email || "").toLowerCase();
-    const { data, error } = await sb.from("sda_membres").select("email,nom,role,actif").eq("email", email).maybeSingle();
+    const { data, error } = await sb.from("membres").select("email,nom,role,actif").eq("email", email).maybeSingle();
     if (error || !data || !data.actif) {
       show("login");
       $("#login-form").innerHTML = `<img src="assets/img/logo.jpg" alt="" class="login-logo"><h1 class="h3">Accès non autorisé</h1>
@@ -146,7 +146,7 @@
     countToday();
   }
   async function countToday() {
-    const { count } = await sb.from("sda_demandes").select("id", { count: "exact", head: true }).eq("type", "rdv").eq("date_rdv", todayISO()).neq("statut", "annule");
+    const { count } = await sb.from("demandes").select("id", { count: "exact", head: true }).eq("type", "rdv").eq("date_rdv", todayISO()).neq("statut", "annule");
     const b = $("#rdv-count"); if (b && count) { b.hidden = false; b.textContent = count; }
   }
   let current = null;
@@ -167,13 +167,13 @@
   const STATUTS = [["nouveau", "Nouveau"], ["confirme", "Confirmé"], ["traite", "Honoré / traité"], ["annule", "Annulé"]];
   const statutSelect = (s, attrs = "") => `<select ${attrs} aria-label="Statut">${STATUTS.map(([v, l]) => `<option value="${v}" ${v === s ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   async function setStatut(id, statut, extra = {}) {
-    const { error } = await sb.from("sda_demandes").update(Object.assign({ statut }, extra)).eq("id", id);
+    const { error } = await sb.from("demandes").update(Object.assign({ statut }, extra)).eq("id", id);
     if (error) toast("Modification refusée : " + error.message, true); else toast("Statut mis à jour.");
     return !error;
   }
   async function viewRdv() {
     const passes = sessionStorage.getItem("sda_rdv_passes") === "1";
-    let q = sb.from("sda_demandes").select("*").eq("type", "rdv").order("date_rdv", { ascending: !passes }).order("heure_rdv", { ascending: true }).limit(300);
+    let q = sb.from("demandes").select("*").eq("type", "rdv").order("date_rdv", { ascending: !passes }).order("heure_rdv", { ascending: true }).limit(300);
     q = passes ? q.lt("date_rdv", todayISO()) : q.gte("date_rdv", todayISO());
     const { data, error } = await q;
     const v = $("#view");
@@ -194,7 +194,7 @@
       e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f));
       if (!d.nom || !d.telephone || !d.date_rdv || !d.heure_rdv) return toast("Nom, téléphone, date et heure sont obligatoires.", true);
       const ref = "RDV-" + d.date_rdv.slice(2).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-      const { error } = await sb.from("sda_demandes").insert({ ref, type: "rdv", statut: "confirme", nom: d.nom, telephone: d.telephone, offre: d.offre, date_rdv: d.date_rdv, heure_rdv: d.heure_rdv.replace(":", "h"), details: { Objet: d.offre, Mode: d.mode, "Ajouté par": me.email } });
+      const { error } = await sb.from("demandes").insert({ ref, type: "rdv", statut: "confirme", nom: d.nom, telephone: d.telephone, offre: d.offre, date_rdv: d.date_rdv, heure_rdv: d.heure_rdv.replace(":", "h"), details: { Objet: d.offre, Mode: d.mode, "Ajouté par": me.email } });
       if (error) return toast(error.message, true);
       toast("Rendez-vous ajouté."); viewRdv(); countToday();
     };
@@ -239,7 +239,7 @@
     const load = async () => {
       const f = { type: $("#d-type").value, statut: $("#d-statut").value, q: $("#d-q").value.trim() };
       sessionStorage.setItem("sda_dem_f", JSON.stringify(f));
-      let q = sb.from("sda_demandes").select("*").order("created_at", { ascending: false }).limit(300);
+      let q = sb.from("demandes").select("*").order("created_at", { ascending: false }).limit(300);
       if (f.type) q = q.eq("type", f.type);
       if (f.statut) q = q.eq("statut", f.statut);
       if (f.q) { const s = f.q.replace(/[,()%]/g, " ").trim(); q = q.or(`nom.ilike.%${s}%,telephone.ilike.%${s}%,ref.ilike.%${s}%,email.ilike.%${s}%`); }
@@ -268,7 +268,7 @@
         $("[data-save]", d).onclick = async () => { if (await setStatut(r.id, $("[data-s]", d).value, { note_interne: $("[data-n]", d).value })) load(); };
         const del = $("[data-del]", d); if (del) del.onclick = async () => {
           if (!confirm(`Supprimer définitivement la demande ${r.ref} ?`)) return;
-          const { error } = await sb.from("sda_demandes").delete().eq("id", r.id);
+          const { error } = await sb.from("demandes").delete().eq("id", r.id);
           if (error) toast(error.message, true); else { toast("Demande supprimée."); load(); }
         };
       };
@@ -287,7 +287,7 @@
   const DRAFT = "sda_fiche_brouillon";
   async function viewFiche(rdvId) {
     let rdv = null;
-    if (rdvId) { const { data } = await sb.from("sda_demandes").select("*").eq("id", rdvId).maybeSingle(); rdv = data; }
+    if (rdvId) { const { data } = await sb.from("demandes").select("*").eq("id", rdvId).maybeSingle(); rdv = data; }
     let d = {};
     try { d = JSON.parse(sessionStorage.getItem(DRAFT) || "{}"); } catch (e) {}
     if (rdv && d._rdv !== rdv.id) d = { _rdv: rdv.id, nom: rdv.nom || "", tel: rdv.telephone || "", email: rdv.email || "" };
@@ -389,7 +389,7 @@
         </div></div>`;
     let rows = [];
     const load = async () => {
-      let q = sb.from("sda_demandes").select("id,created_at,ref,nom,telephone,statut").eq("type", "souscription").eq("offre", o.id)
+      let q = sb.from("demandes").select("id,created_at,ref,nom,telephone,statut").eq("type", "souscription").eq("offre", o.id)
         .gte("created_at", d1 + "T00:00:00-04:00").lte("created_at", d2 + "T23:59:59-04:00").neq("statut", "annule").order("created_at");
       if ($("#j-only").checked) q = q.eq("statut", "traite");
       const { data, error } = await q; if (error) return toast(error.message, true);
@@ -553,7 +553,7 @@
 
   /* ---------------- Équipe ---------------- */
   async function viewEquipe() {
-    const { data, error } = await sb.from("sda_membres").select("*").order("created_at");
+    const { data, error } = await sb.from("membres").select("*").order("created_at");
     const v = $("#view");
     const roles = can("super_admin") ? ["gestionnaire", "admin", "super_admin"] : ["gestionnaire"];
     v.innerHTML = head("Équipe & accès", can("super_admin") ? "Vous pouvez gérer tous les rôles." : "Vous pouvez ajouter, suspendre ou retirer les comptes gestionnaires.") +
@@ -571,11 +571,11 @@
     $("#m-add").onsubmit = async (e) => {
       e.preventDefault(); const email = $("#m-email").value.trim().toLowerCase(), nom = $("#m-nom").value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("E-mail invalide.", true);
-      const { error } = await sb.from("sda_membres").upsert({ email, nom, role: $("#m-role").value, actif: true });
+      const { error } = await sb.from("membres").upsert({ email, nom, role: $("#m-role").value, actif: true });
       if (error) toast(error.message, true); else { toast("Accès donné."); viewEquipe(); }
     };
-    v.onchange = async (e) => { const c = e.target.closest("[data-actif]"); if (!c) return; const { error } = await sb.from("sda_membres").update({ actif: c.checked }).eq("email", c.closest("tr").dataset.e); toast(error ? error.message : c.checked ? "Accès réactivé." : "Accès suspendu.", !!error); };
-    v.onclick = async (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("sda_membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
+    v.onchange = async (e) => { const c = e.target.closest("[data-actif]"); if (!c) return; const { error } = await sb.from("membres").update({ actif: c.checked }).eq("email", c.closest("tr").dataset.e); toast(error ? error.message : c.checked ? "Accès réactivé." : "Accès suspendu.", !!error); };
+    v.onclick = async (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
   }
 
   /* ---------------- Super admin : structure & sauvegardes ---------------- */
@@ -590,7 +590,7 @@
       <h2 class="h3" style="font-size:22px;margin:24px 0 12px">Historique de ce bloc</h2><div id="x-hist"></div>`;
     const load = async () => {
       const k = $("#x-key").value; $("#x-json").value = JSON.stringify(val(k), null, 2); $("#x-stamp").innerHTML = stamp(k);
-      const { data } = await sb.from("sda_contenu_historique").select("*").eq("cle", k).order("id", { ascending: false }).limit(20);
+      const { data } = await sb.from("contenu_historique").select("*").eq("cle", k).order("id", { ascending: false }).limit(20);
       $("#x-hist").innerHTML = (data || []).length ? `<div class="table-box"><table><tbody>${data.map((h) => `<tr><td>${fmtDT(h.modifie_le)}</td><td>${esc(h.modifie_par || "")}</td><td style="text-align:right"><button class="btn btn-sm btn-line" data-h="${h.id}">Charger cette version</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Aucune version précédente.</p>';
       $("#x-hist").onclick = (e) => { const b = e.target.closest("[data-h]"); if (!b) return; const h = data.find((x) => x.id === +b.dataset.h); $("#x-json").value = JSON.stringify(h.valeur, null, 2); toast("Version chargée : vérifiez puis enregistrez pour la restaurer."); dirty = true; };
     };

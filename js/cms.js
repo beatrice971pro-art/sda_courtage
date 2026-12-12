@@ -1,8 +1,8 @@
 /* ==========================================================
    SDA COURTAGE — Contenu en ligne (Supabase)
-   - Charge le contenu publié depuis l'espace équipe (table sda_contenu)
+   - Charge le contenu publié depuis l'espace équipe (table sda_courtage.contenu)
      et remplace les valeurs par défaut de js/data.js.
-   - Enregistre les demandes des visiteurs (table sda_demandes).
+   - Enregistre les demandes des visiteurs (table sda_courtage.demandes).
    Sans configuration (js/config.js), tout fonctionne avec js/data.js.
    ========================================================== */
 (function () {
@@ -12,7 +12,10 @@
   SDA.KEYS = { config: "CONFIG", horaires: "HORAIRES", fermetures: "FERMETURES", alertes: "ALERTES", offres: "OFFRES", actus: "ACTUS", campagnes: "CAMPAGNES", faq: "FAQ" };
   SDA.DEFAULTS = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(SDA.KEYS).map(([k, v]) => [k, SDA[v]]))));
 
-  const H = { apikey: K.anonKey, Authorization: "Bearer " + K.anonKey };
+  /* Schéma dédié au site dans le projet partagé (à ajouter dans Settings > Data API > Exposed schemas) */
+  const SCHEMA = K.schema || "sda_courtage";
+  SDA.SCHEMA = SCHEMA;
+  const H = { apikey: K.anonKey, Authorization: "Bearer " + K.anonKey, "Accept-Profile": SCHEMA };
   const CACHE = "sda_cms_v1";
   const apply = (rows) => (rows || []).forEach((r) => {
     const v = SDA.KEYS[r.cle];
@@ -24,7 +27,7 @@
   SDA.ready = !on ? Promise.resolve() : (async () => {
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3500);
-      const r = await fetch(`${K.url}/rest/v1/sda_contenu?select=cle,valeur`, { headers: H, signal: ctl.signal });
+      const r = await fetch(`${K.url}/rest/v1/contenu?select=cle,valeur`, { headers: H, signal: ctl.signal });
       clearTimeout(t);
       if (!r.ok) throw new Error(r.status);
       const rows = await r.json();
@@ -41,13 +44,13 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   };
 
-  const json = { ...H, "Content-Type": "application/json" };
+  const json = { ...H, "Content-Type": "application/json", "Content-Profile": SCHEMA };
   SDA.db = {
     /* Enregistre une demande (rendez-vous, devis, souscription, contact) */
     save: async (row) => {
       if (!on) return false;
       try {
-        const r = await fetch(`${K.url}/rest/v1/sda_demandes`, { method: "POST", headers: { ...json, Prefer: "return=minimal" }, body: JSON.stringify(row) });
+        const r = await fetch(`${K.url}/rest/v1/demandes`, { method: "POST", headers: { ...json, Prefer: "return=minimal" }, body: JSON.stringify(row) });
         return r.ok;
       } catch (e) { return false; }
     },
@@ -55,9 +58,9 @@
     creneauxPris: async (date) => {
       if (!on) return [];
       try {
-        const r = await fetch(`${K.url}/rest/v1/rpc/sda_creneaux_pris`, { method: "POST", headers: json, body: JSON.stringify({ d: date }) });
+        const r = await fetch(`${K.url}/rest/v1/rpc/creneaux_pris`, { method: "POST", headers: json, body: JSON.stringify({ d: date }) });
         if (!r.ok) return [];
-        return (await r.json()).map((x) => (typeof x === "string" ? x : x.sda_creneaux_pris || x.heure_rdv));
+        return (await r.json()).map((x) => (typeof x === "string" ? x : x.creneaux_pris || x.heure_rdv));
       } catch (e) { return []; }
     }
   };
