@@ -1,7 +1,7 @@
 /* ==========================================================
    SDA COURTAGE — Données du site
    Tout le contenu modifiable est ici (offres, alertes, actus, FAQ, horaires).
-   Les demandes des visiteurs sont envoyées depuis leur propre WhatsApp ou messagerie, message déjà rédigé.
+   Valeurs par défaut : dès que Supabase est configuré (js/config.js), le contenu modifié dans l'espace équipe (admin.html) les remplace.
    ========================================================== */
 window.SDA = window.SDA || {};
 
@@ -13,8 +13,11 @@ SDA.CONFIG = {
   whatsapp: "590690137000",
   email: "sdacourtage@gmail.com",
   adresse: ["Lot 31, Centre commercial", "Shopping Center Le Raizet", "97139 Les Abymes, Guadeloupe"],
-  orias: "[N° ORIAS à compléter]",
-  siren: "[SIREN à compléter]",
+  orias: "25000790",
+  siren: "938 786 514",
+  rcs: "RCS Pointe-à-Pitre 938 786 514",
+  forme: "Société par actions simplifiée au capital de 1 000 €",
+  site: "https://sda-courtage.fr",
   timezone: "America/Guadeloupe"
 };
 
@@ -38,6 +41,7 @@ SDA.FERMETURES = [
    actif : false pour masquer une alerte sans la supprimer. */
 SDA.ALERTES = [
   { id: "a1", type: "info", titre: "Nouveau :", texte: "faites votre demande de devis et souscrivez en ligne, 24h/24.", lien: "devis.html", lienTexte: "Demander un devis", debut: "", fin: "", actif: true },
+  { id: "jeu-noel-2026", type: "promo", titre: "Jeu concours de Noël :", texte: "du 14 au 31 décembre, souscrivez un contrat Sakifo Obsèques et participez automatiquement au tirage au sort du 31 décembre.", lien: "offre.html?id=obseques", lienTexte: "Je participe", debut: "2026-12-12", fin: "2026-12-31", actif: true },
   { id: "a2", type: "vigilance", titre: "Saison cyclonique :", texte: "vérifiez vos garanties catastrophes naturelles habitation et auto.", lien: "assurances.html?cat=part", lienTexte: "En savoir plus", debut: "2026-06-01", fin: "2026-11-30", actif: true }
 ];
 
@@ -124,7 +128,8 @@ SDA.OFFRES = [
       { nom: "Prestations", gar: ["Organisation prévue à l'avance", "Respect de vos volontés", "Assistance aux proches"], best: true },
       { nom: "Sur mesure", gar: ["Capital + prestations", "Rapatriement", "Accompagnement personnalisé"] }
     ],
-    questions: ["age"]
+    questions: ["age"],
+    promo: { titre: "Jeu concours de Noël", texte: "Du 14 au 31 décembre, toute personne qui souscrit un contrat « Sakifo Obsèques » est automatiquement inscrite au tirage au sort du 31 décembre pour remporter un lot.", img: "assets/img/jeu-concours-sakifo.jpg", debut: "2026-12-12", fin: "2026-12-31", jeuDebut: "2026-12-14", jeuFin: "2026-12-31" }
   },
   {
     id: "voyage", nom: "Assurance voyage", court: "assurance voyage", cat: "part", tag: "Particuliers",
@@ -185,30 +190,32 @@ SDA.OFFRES = [
 ];
 
 SDA.ACTUS = [
+  { date: "2026-12-12", titre: "Jeu concours de Noël : un lot à gagner", texte: "Du 14 au 31 décembre, souscrivez votre contrat « Sakifo Obsèques » et vous serez automatiquement inscrit au tirage au sort du 31 décembre. Scannez le QR code de l'affiche ou souscrivez directement en ligne.", img: "assets/img/jeu-concours-sakifo.jpg", lien: "souscrire.html?offre=obseques" },
   { date: "2026-11-03", titre: "Fermeture exceptionnelle de l'agence", texte: "L'agence était fermée le mardi 3 novembre toute la journée pour une formation en extérieur. Réouverture le mercredi 4 novembre aux horaires habituels.", img: "assets/img/actu-fermeture.jpg" },
   { date: "2026-09-03", titre: "Formation : matinées adaptées", texte: "Jeudi 3 et vendredi 4 septembre au matin, nous étions joignables uniquement par message. Appels et traitement des pièces et demandes repris dès le début d'après-midi.", img: "assets/img/actu-formation.jpg" },
   { date: "2026-08-24", titre: "Reprise de nos horaires habituels", texte: "Lundi, mardi, jeudi, vendredi : 8h00 – 12h30 et 13h30 – 16h30. Mercredi : 8h00 – 13h00. Belle rentrée à tous !", img: "assets/img/actu-horaires.jpg" }
 ];
 
 SDA.CAMPAGNES = [
-  ["Votre assurance, notre priorité", "assets/img/offre-auto.jpg"],
-  ["Malussé ? Résilié ?", "assets/img/offre-malus.jpg"],
-  ["Contrats flotte de location", "assets/img/offre-flotte.jpg"],
-  ["Assurance décennale", "assets/img/offre-decennale.jpg"],
-  ["RC Professionnelle", "assets/img/offre-rcpro.jpg"],
-  ["Mutuelle santé", "assets/img/offre-mutuelle.jpg"],
-  ["Contrat obsèques", "assets/img/offre-obseques.jpg"],
-  ["À vos côtés aux Antilles", "assets/img/campagne-antilles.jpg"],
-  ["Plus qu'une assurance", "assets/img/campagne-famille.jpg"],
-  ["Fermeture de l'agence", "assets/img/actu-fermeture.jpg"]
+  { titre: "Jeu concours de Noël", img: "assets/img/jeu-concours-sakifo.jpg" },
+  { titre: "Votre assurance, notre priorité", img: "assets/img/offre-auto.jpg" },
+  { titre: "Malussé ? Résilié ?", img: "assets/img/offre-malus.jpg" },
+  { titre: "Contrats flotte de location", img: "assets/img/offre-flotte.jpg" },
+  { titre: "Assurance décennale", img: "assets/img/offre-decennale.jpg" },
+  { titre: "RC Professionnelle", img: "assets/img/offre-rcpro.jpg" },
+  { titre: "Mutuelle santé", img: "assets/img/offre-mutuelle.jpg" },
+  { titre: "Contrat obsèques", img: "assets/img/offre-obseques.jpg" },
+  { titre: "À vos côtés aux Antilles", img: "assets/img/campagne-antilles.jpg" },
+  { titre: "Plus qu'une assurance", img: "assets/img/campagne-famille.jpg" },
+  { titre: "Fermeture de l'agence", img: "assets/img/actu-fermeture.jpg" }
 ];
 
 SDA.FAQ = [
-  ["Qu'est-ce qu'un courtier en assurances ?", "Le courtier travaille pour vous, pas pour une compagnie. Il analyse vos besoins, compare les offres de plusieurs assureurs, négocie et vous accompagne ensuite dans la vie de votre contrat et en cas de sinistre."],
-  ["Le devis est-il payant ?", "Non. Le devis est gratuit et sans engagement. Vous recevez une proposition claire, et vous décidez ensuite librement."],
-  ["Comment se passe la souscription en ligne ?", "Vous choisissez votre formule, remplissez vos informations, joignez vos pièces justificatives et signez électroniquement votre demande. Un conseiller vérifie votre dossier et vous recontacte pour finaliser le contrat."],
-  ["Je suis malussé ou résilié, pouvez-vous m'assurer ?", "Oui, nous étudions ces dossiers. Malus, résiliation pour non-paiement, refus ailleurs : nous recherchons une assurance adaptée à votre profil, avec une étude rapide et personnalisée."],
-  ["L'assurance décennale est-elle obligatoire ?", "Oui, elle est obligatoire pour les professionnels du bâtiment. Elle couvre pendant 10 ans les dommages qui compromettent la solidité de l'ouvrage ou le rendent impropre à sa destination."],
-  ["Comment suivre ma demande ?", "À chaque demande, un numéro de dossier vous est attribué. Rappelez-le lorsque vous nous contactez par téléphone ou WhatsApp au 06 90 13 70 00 : nous retrouvons votre dossier immédiatement."],
-  ["Comment vous joindre en dehors des horaires ?", "Écrivez-nous par WhatsApp au 06 90 13 70 00 ou par e-mail à sdacourtage@gmail.com : votre demande sera traitée dès la réouverture de l'agence."]
+  { q: "Qu'est-ce qu'un courtier en assurances ?", r: "Le courtier travaille pour vous, pas pour une compagnie. Il analyse vos besoins, compare les offres de plusieurs assureurs, négocie et vous accompagne ensuite dans la vie de votre contrat et en cas de sinistre." },
+  { q: "Le devis est-il payant ?", r: "Non. Le devis est gratuit et sans engagement. Vous recevez une proposition claire, et vous décidez ensuite librement." },
+  { q: "Comment se passe la souscription en ligne ?", r: "Vous choisissez votre formule, remplissez vos informations, joignez vos pièces justificatives et signez électroniquement votre demande. Un conseiller vérifie votre dossier et vous recontacte pour finaliser le contrat." },
+  { q: "Je suis malussé ou résilié, pouvez-vous m'assurer ?", r: "Oui, nous étudions ces dossiers. Malus, résiliation pour non-paiement, refus ailleurs : nous recherchons une assurance adaptée à votre profil, avec une étude rapide et personnalisée." },
+  { q: "L'assurance décennale est-elle obligatoire ?", r: "Oui, elle est obligatoire pour les professionnels du bâtiment. Elle couvre pendant 10 ans les dommages qui compromettent la solidité de l'ouvrage ou le rendent impropre à sa destination." },
+  { q: "Comment suivre ma demande ?", r: "À chaque demande, un numéro de dossier vous est attribué. Rappelez-le lorsque vous nous contactez par téléphone ou WhatsApp au 06 90 13 70 00 : nous retrouvons votre dossier immédiatement." },
+  { q: "Comment vous joindre en dehors des horaires ?", r: "Écrivez-nous par WhatsApp au 06 90 13 70 00 ou par e-mail à sdacourtage@gmail.com : votre demande sera traitée dès la réouverture de l'agence." }
 ];

@@ -77,9 +77,11 @@
 </section>
 </main>
 <script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cms.js"></script>
 <script src="js/app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+SDA.onReady(() => {
   const { $, $$, esc } = SDA;
   $$("[data-ic]").forEach((el) => (el.innerHTML = SDA.icon(el.dataset.ic, 20, 'stroke="#C8102E"')));
   const up = SDA.FERMETURES.filter((f) => f.date >= new Date().toISOString().slice(0, 10));
@@ -87,35 +89,40 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#r-objet").innerHTML += SDA.OFFRES.map((o) => `<option>${esc(o.nom)}</option>`).join("") + "<option>Bilan de mes contrats</option><option>Sinistre</option><option>Autre</option>";
 
   const dateInp = $("#r-date"); dateInp.min = new Date().toISOString().slice(0, 10);
-  dateInp.addEventListener("change", () => {
+  dateInp.addEventListener("change", async () => {
     const d = new Date(dateInp.value + "T12:00:00"), f = dateInp.closest(".f");
     const closed = SDA.FERMETURES.some((x) => x.date === dateInp.value);
     const slots = closed ? [] : SDA.HORAIRES[d.getDay()] || [];
     if (!slots.length) { f.classList.add("has-err"); $("#slots").innerHTML = '<span class="hint">Agence fermée ce jour-là.</span>'; return; }
     f.classList.remove("has-err");
     const list = []; slots.forEach(([a, b]) => { for (let m = a; m + 30 <= b; m += 30) list.push(`${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`); });
-    $("#slots").innerHTML = list.map((t) => `<label class="choice"><input type="radio" name="slot" value="${t}" required><span>${t}</span></label>`).join("");
+    const pris = await SDA.db.creneauxPris(dateInp.value);
+    $("#slots").innerHTML = list.map((t) => pris.includes(t)
+      ? `<label class="choice" title="Déjà réservé"><input type="radio" name="slot" value="${t}" disabled><span style="opacity:.4;text-decoration:line-through">${t}</span></label>`
+      : `<label class="choice"><input type="radio" name="slot" value="${t}" required><span>${t}</span></label>`).join("");
   });
 
-  const done = (form, box, type, details, title) => {
+  const done = (form, box, type, details, title, meta) => {
     const ref = SDA.newRef(type === "Rendez-vous" ? "RDV" : "MSG");
     $$(".fgrid,.form-nav", form).forEach((x) => (x.hidden = true));
     box.hidden = false;
     box.innerHTML = `<h3 class="h3">Votre ${title.toLowerCase()} est prête</h3><span class="ref">${ref}</span><div id="${box.id}-send"></div>
       <button type="button" class="btn btn-sm" data-again style="color:var(--ink)">Modifier ma demande</button>`;
-    SDA.sendButtons($(`#${box.id}-send`), { titre: title, ref, details });
+    SDA.sendButtons($(`#${box.id}-send`), { titre: title, ref, details, type: type === "Rendez-vous" ? "rdv" : "contact", meta });
     $("[data-again]", box).onclick = () => { box.hidden = true; $$(".fgrid,.form-nav", form).forEach((x) => (x.hidden = false)); };
   };
   $("#rdv-form").addEventListener("submit", (e) => {
     e.preventDefault(); const f = e.target;
     if (!SDA.validate(f)) return;
     if (!$("[name=slot]:checked")) { SDA.toast("Choisissez un créneau."); return; }
-    done(f, $("#rdv-ok"), "Rendez-vous", { "Objet": $("#r-objet").value, "Mode": $("#r-mode").value, "Date": SDA.fmtDate(dateInp.value), "Heure": $("[name=slot]:checked").value, "Nom": $("#r-nom").value, "Téléphone": $("#r-tel").value }, "Demande de rendez-vous");
+    done(f, $("#rdv-ok"), "Rendez-vous", { "Objet": $("#r-objet").value, "Mode": $("#r-mode").value, "Date": SDA.fmtDate(dateInp.value), "Heure": $("[name=slot]:checked").value, "Nom": $("#r-nom").value, "Téléphone": $("#r-tel").value }, "Demande de rendez-vous",
+      { nom: $("#r-nom").value.trim(), telephone: $("#r-tel").value.trim(), offre: $("#r-objet").value, date_rdv: dateInp.value, heure_rdv: $("[name=slot]:checked").value });
   });
   $("#contact-form").addEventListener("submit", (e) => {
     e.preventDefault(); const f = e.target;
     if (!SDA.validate(f)) return;
-    done(f, $("#contact-ok"), "Message", { "Sujet": $("#c-sujet").value, "Nom": $("#c-nom").value, "Téléphone": $("#c-tel").value, "Message": $("#c-msg").value }, "Demande de contact");
+    done(f, $("#contact-ok"), "Message", { "Sujet": $("#c-sujet").value, "Nom": $("#c-nom").value, "Téléphone": $("#c-tel").value, "Message": $("#c-msg").value }, "Demande de contact",
+      { nom: $("#c-nom").value.trim(), telephone: $("#c-tel").value.trim(), offre: $("#c-sujet").value });
   });
 });
 </script>

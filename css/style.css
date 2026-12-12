@@ -479,3 +479,9 @@ tr:last-child td{border-bottom:none}
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .rv{opacity:1;transform:none}
 }
+
+/* ---------- Promotion (jeu concours) sur la fiche offre ---------- */
+.promo-box{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;padding:22px;border-radius:20px;background:linear-gradient(135deg,#FFF4D6,#FBEDEE);border:1.5px solid #F0D9A0}
+.promo-img{padding:0;border:none;border-radius:12px;overflow:hidden;cursor:zoom-in;box-shadow:0 12px 26px rgba(22,20,20,.2)}
+.promo-img img{width:100%;aspect-ratio:2/3;object-fit:cover}
+@media (max-width:720px){.promo-box{grid-template-columns:minmax(0,1fr)}.promo-img{max-width:220px}}

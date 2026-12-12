@@ -1,0 +1,113 @@
+/* ==========================================================
+   SDA COURTAGE — Espace équipe
+   ========================================================== */
+.adm{background:var(--cream)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:36px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px}
+.login-logo{width:76px;height:76px;border-radius:50%;object-fit:cover;align-self:center}
+.login-card h1{text-align:center}
+.login-card>p.muted{text-align:center}
+
+.admin-side{position:sticky;top:0;height:100vh;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:12px;padding:4px 6px 18px;color:#fff}
+.side-brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff}
+.side-brand b{font-family:var(--serif);font-size:19px;display:block}
+.side-brand small{display:block;font-size:12px;color:#B5ABA2;line-height:1.3}
+#side-nav{display:flex;flex-direction:column;gap:4px}
+.side-group{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A817A;font-weight:800;padding:16px 14px 6px}
+.side-foot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:6px}
+.side-foot a,.side-foot button{color:#CFC6BD;font-weight:700;font-size:14px;text-decoration:none;background:none;border:none;text-align:left;padding:8px 14px;border-radius:10px}
+.side-foot a:hover,.side-foot button:hover{background:rgba(255,255,255,.08);color:#fff}
+.side-burger{display:none;border-color:#fff;color:#fff;margin-left:auto}
+.admin-side .badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+
+.v-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.v-head h1{font-size:clamp(28px,3vw,38px)}
+.v-head p{margin:6px 0 0;color:var(--muted);max-width:680px}
+.v-bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;padding:14px 0;margin-top:20px;background:linear-gradient(transparent,var(--cream) 30%)}
+.v-bar .dirty{color:var(--amber);font-weight:800;margin-right:auto}
+
+.items{display:flex;flex-direction:column;gap:12px}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px}
+.item>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font-weight:800}
+.item>summary::-webkit-details-marker{display:none}
+.item>summary .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item>summary img{width:38px;height:52px;object-fit:cover;border-radius:6px;flex:none;background:var(--sand)}
+.item .tools{display:flex;gap:4px;flex:none}
+.item .tools button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;color:var(--ink)}
+.item .tools button:hover{border-color:var(--ink)}
+.item .tools .del:hover{border-color:var(--red);color:var(--red)}
+.item .body{padding:4px 16px 18px;border-top:1px solid var(--line)}
+.item .fgrid{margin-top:14px}
+.item.off>summary .t{opacity:.5;text-decoration:line-through}
+.img-field{display:flex;gap:12px;align-items:center}
+.img-field img{width:64px;height:90px;object-fit:cover;border-radius:8px;background:var(--sand);flex:none}
+.img-field .input{flex:1}
+.up-btn{position:relative;overflow:hidden;flex:none}
+.up-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#ECEAE8;color:var(--ink);white-space:nowrap}
+.chip.nouveau{background:var(--amber-soft);color:var(--amber)}
+.chip.confirme{background:#E3EEFB;color:#1D4F91}
+.chip.traite{background:var(--green-soft);color:var(--green)}
+.chip.annule{background:#F1E7DD;color:#8A817A;text-decoration:line-through}
+.chip.rdv{background:var(--red-soft);color:var(--red-dark)}
+
+.day{margin-bottom:22px}
+.day h2{font-family:var(--sans);font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.day.today h2{color:var(--red)}
+.rdv{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.rdv .h{font-family:var(--serif);font-size:22px;font-weight:700}
+.rdv .who b{display:block;font-size:16px}
+.rdv .who span{font-size:14px;color:var(--muted)}
+.rdv .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.rdv select{min-height:40px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line-2);font:inherit;font-size:14px;background:#fff}
+
+.dem-row{cursor:pointer}
+.dem-row:hover td{background:var(--cream)}
+.dem-detail td{background:var(--cream)}
+.filters-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filters-bar .input{width:auto;min-height:44px;padding:9px 12px}
+
+.fiche{max-width:900px}
+.fiche h2{font-family:var(--sans);font-size:20px;font-weight:800;color:#1F4E79;margin:10px 0 4px;text-decoration:underline;text-underline-offset:5px}
+.fiche .choices{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+
+.winner{padding:28px;border-radius:24px;background:var(--ink);color:#fff;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.winner b{font-family:var(--serif);font-size:34px}
+.spin{animation:spin .12s linear infinite}
+@keyframes spin{50%{opacity:.4}}
+.json{font-family:ui-monospace,Consolas,monospace;font-size:13px;min-height:420px;white-space:pre;tab-size:2}
+.note-box{background:#fff;border:1px dashed var(--line-2);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--text)}
+
+@media (max-width:1080px){
+  .admin-side{position:sticky;top:0;height:auto;z-index:20}
+  .side-burger{display:inline-flex}
+  #side-nav,.side-foot{display:none;width:100%}
+  .admin-side.open #side-nav,.admin-side.open .side-foot{display:flex}
+  .side-brand{padding:0}
+}
+@media (max-width:720px){
+  .rdv{grid-template-columns:56px minmax(0,1fr)}
+  .rdv .acts{grid-column:1/-1;justify-content:flex-start}
+  .login-card{padding:24px}
+}
+
+/* ---------- Impression de la fiche « Découverte des besoins » ---------- */
+#fiche-print{display:none}
+@media print{
+  @page{size:A4;margin:14mm 16mm}
+  body.printing>*{display:none!important}
+  body.printing #fiche-print{display:block!important;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11.5pt}
+  .fp-head{display:flex;justify-content:center;position:relative;margin-bottom:8mm}
+  .fp-head h1{font-family:'Comic Sans MS','Comic Neue',Arial,sans-serif;font-size:24pt;font-weight:700}
+  .fp-head img{position:absolute;right:0;top:-4mm;width:20mm;height:20mm;border-radius:50%}
+  .fp-sec{color:#1F4E79;font-size:16pt;font-weight:700;text-decoration:underline;margin:7mm 0 4mm}
+  .fp-l{margin:0 0 3.2mm;font-weight:700}
+  .fp-l span{font-weight:400}
+  .fp-opts{display:flex;flex-wrap:wrap;gap:2mm 7mm;margin:0 0 4mm;font-weight:400}
+  .fp-2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .fp-notes{border:1px solid #999;border-radius:2mm;padding:3mm;min-height:20mm;white-space:pre-wrap;font-weight:400}
+  .fp-foot{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8pt;font-style:italic;line-height:1.4}
+  .fp-meta{font-size:9pt;color:#444;margin-top:6mm}
+}

@@ -30,6 +30,7 @@
           <div class="formulas" id="formules"></div>
         </div>
 
+        <div id="promo" hidden></div>
         <div class="panel-sm" style="display:flex;flex-direction:column;gap:16px">
           <h2 class="h3" style="font-size:24px">Pièces à fournir pour la souscription</h2>
           <ul class="checklist" id="pieces"></ul>
@@ -52,9 +53,11 @@
 </section>
 </main>
 <script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cms.js"></script>
 <script src="js/app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+SDA.onReady(() => {
   const { $, esc } = SDA;
   const o = SDA.offre(SDA.param("id")) || SDA.OFFRES[0];
   document.title = `${o.nom} — SDA Courtage`;
@@ -67,6 +70,14 @@ document.addEventListener("DOMContentLoaded", () => {
     <a class="btn ${f.best ? "btn-red" : "btn-line"} btn-sm" style="margin-top:auto" href="souscrire.html?offre=${o.id}&formule=${encodeURIComponent(f.nom)}">Choisir ${esc(f.nom)}</a></div>`).join("");
   $("#pieces").innerHTML = o.pieces.map((p) => `<li>${esc(p)}</li>`).join("");
   const pst = $("#poster"); pst.dataset.zoom = o.img; pst.dataset.alt = o.nom; pst.setAttribute("aria-label", `Agrandir l'affiche ${o.nom}`); $("img", pst).src = o.img;
+  const pr = SDA.promoActive(o);
+  if (pr) {
+    const box = $("#promo"); box.hidden = false;
+    box.innerHTML = `<div class="promo-box">
+      ${pr.img ? `<button class="promo-img" data-zoom="${esc(pr.img)}" data-alt="${esc(pr.titre)}" aria-label="Agrandir l'affiche ${esc(pr.titre)}"><img src="${esc(pr.img)}" alt=""></button>` : ""}
+      <div style="display:flex;flex-direction:column;gap:12px"><span class="tag ok">${esc(pr.titre)}</span><p style="margin:0;font-size:17px">${esc(pr.texte)}</p>
+      <a class="btn btn-red" style="align-self:flex-start" href="souscrire.html?offre=${o.id}">Je souscris et je participe →</a></div></div>`;
+  }
   $("#wa").href = SDA.waLink(`Bonjour SDA Courtage, j'ai une question sur l'offre « ${o.nom} ».`);
   $("#others").innerHTML = SDA.OFFRES.filter((x) => x.id !== o.id && x.cat === o.cat).slice(0, 3).map(SDA.offerCard).join("");
 });

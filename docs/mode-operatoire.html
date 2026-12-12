@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mode opératoire — sda-courtage.fr</title>
+<style>
+  @page{size:A4;margin:16mm 15mm 18mm}
+  :root{--red:#C8102E;--ink:#161414;--muted:#6B625B;--line:#E8DFD5;--cream:#FBF7F2;--sand:#F3E9DF}
+  *{box-sizing:border-box}
+  body{font-family:"DejaVu Sans",Arial,sans-serif;color:var(--ink);font-size:10.2pt;line-height:1.5;margin:0}
+  h1{font-family:"DejaVu Serif",Georgia,serif;font-size:26pt;margin:0 0 4mm;line-height:1.1}
+  h2{font-family:"DejaVu Serif",Georgia,serif;font-size:16pt;color:var(--red);margin:9mm 0 3mm;padding-bottom:1.5mm;border-bottom:2px solid var(--red);break-after:avoid}
+  h3{font-size:11.5pt;margin:5mm 0 2mm;break-after:avoid}
+  p{margin:0 0 2.5mm}
+  ul,ol{margin:0 0 3mm;padding-left:6mm}
+  li{margin-bottom:1.2mm}
+  code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:var(--sand);padding:.3mm 1.2mm;border-radius:1mm}
+  pre{font-family:"DejaVu Sans Mono",monospace;font-size:8.6pt;background:var(--ink);color:#fff;padding:3mm 4mm;border-radius:2mm;white-space:pre-wrap;break-inside:avoid}
+  table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.4pt}
+  tr{break-inside:avoid}
+  th,td{border:1px solid var(--line);padding:1.8mm 2.4mm;text-align:left;vertical-align:top}
+  th{background:var(--cream);font-size:8.6pt;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .cover{display:flex;gap:8mm;align-items:center;margin-bottom:6mm}
+  .cover img{width:30mm;height:30mm;border-radius:50%}
+  .sub{color:var(--muted);font-size:11pt}
+  .box{border:1px solid var(--line);border-left:4px solid var(--red);background:var(--cream);padding:3mm 4mm;border-radius:2mm;margin:3mm 0;break-inside:avoid}
+  .box.ok{border-left-color:#1E6B3E}
+  .box.warn{border-left-color:#B07A00;background:#FFF8E6}
+  .step{display:inline-block;background:var(--red);color:#fff;border-radius:50%;width:6.5mm;height:6.5mm;text-align:center;line-height:6.5mm;font-weight:700;margin-right:2mm;font-size:9pt}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .poster{display:grid;grid-template-columns:52mm 1fr;gap:6mm;align-items:start;break-inside:avoid}
+  .poster img{width:52mm;border-radius:2mm;border:1px solid var(--line)}
+  .yes{color:#1E6B3E;font-weight:700}.no{color:#9a918a}
+  .pb{break-before:page}
+  .toc li{margin:0}
+  .small{font-size:8.8pt;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <img src="../assets/img/logo.jpg" alt="">
+  <div>
+    <h1>Mode opératoire</h1>
+    <div class="sub">Site <b>sda-courtage.fr</b> · mise en ligne, comptes et utilisation au quotidien<br>Version du 12 décembre 2026</div>
+  </div>
+</div>
+
+<div class="box">
+  <b>En bref.</b> Le site reste un site statique rapide. Le contenu modifiable (actualités, bandeaux, affiches, offres, horaires…),
+  les demandes des visiteurs (rendez-vous, devis, souscriptions, contacts) et les comptes de l'équipe sont dans Supabase,
+  dans le projet <b>« sites-clients »</b>. Comme pour L'Express et Women Business, SDA a son propre schéma, <code>sda_courtage</code> :
+  elles ne touchent à rien des autres sites.
+</div>
+
+<h3>Sommaire</h3>
+<ol class="toc">
+  <li>Contenu du site (zip et dépôt GitHub)</li>
+  <li>Mise en ligne (super admin) : Supabase, GitHub Pages, domaine OVH, vérifications</li>
+  <li>Qui peut faire quoi</li>
+  <li>Utilisation au quotidien : rendez-vous, demandes, fiche découverte, publications, jeu concours</li>
+  <li>Réservé à l'administratrice et au super admin</li>
+  <li>Sécurité, RGPD et points restant à compléter</li>
+  <li>Dépannage</li>
+</ol>
+
+<h2>1. Contenu du site (zip et dépôt GitHub)</h2>
+<table>
+  <tr><th>Élément</th><th>Rôle</th></tr>
+  <tr><td><code>index.html</code>, <code>assurances.html</code>, <code>offre.html</code>, <code>devis.html</code>, <code>souscrire.html</code>, <code>agence.html</code>, <code>actualites.html</code>, <code>mentions.html</code></td><td>Les pages publiques du site.</td></tr>
+  <tr><td><code>admin.html</code></td><td>L'espace équipe (connexion par e-mail). Non référencé par Google.</td></tr>
+  <tr><td><code>js/config.js</code></td><td>Connexion à Supabase (déjà remplie, comme pour les autres sites) et domaines du site.</td></tr>
+  <tr><td><code>js/data.js</code></td><td>Contenu par défaut (utilisé tant que rien n'a été modifié dans l'espace équipe).</td></tr>
+  <tr><td><code>supabase.sql</code></td><td>L'espace <code>sda_courtage</code> dans la base : à coller dans Supabase (tables, sécurité, stockage des images, comptes). Relançable, rien n'est effacé.</td></tr>
+  <tr><td><code>assets/img/jeu-concours-sakifo.jpg</code></td><td>Affiche du jeu concours avec QR code vers la souscription en ligne.</td></tr>
+  <tr><td><code>robots.txt</code>, <code>sitemap.xml</code>, <code>CNAME</code>, <code>.nojekyll</code></td><td>Référencement et réglages GitHub Pages (nom de domaine, publication des fichiers tels quels).</td></tr>
+</table>
+
+<h2 class="pb">2. Mise en ligne (super admin)</h2>
+<p>Même procédure que pour <b>Restaurant L'Express</b> et <b>Women Business</b> : pages sur <b>GitHub Pages</b>, données dans le projet Supabase <b>« sites-clients »</b>, dans un espace à part nommé <code>sda_courtage</code>, domaine chez <b>OVH</b>.</p>
+<table>
+  <tr><th></th><th>Où</th><th>Coût</th></tr>
+  <tr><td>Les pages du site</td><td>GitHub Pages, dépôt <code>sda_courtage</code>, branche <code>main</code></td><td>gratuit</td></tr>
+  <tr><td>Les comptes et les données (contenus, rendez-vous, demandes)</td><td>Supabase, projet <b>sites-clients</b>, espace <code>sda_courtage</code></td><td>gratuit</td></tr>
+  <tr><td>Le nom de domaine</td><td>OVH, <code>sda-courtage.fr</code></td><td>déjà payé</td></tr>
+</table>
+<div class="box ok">Les données de SDA, du restaurant et de Women Business ne se mélangent pas : chaque site a son espace et ses règles. Votre identifiant (e-mail + mot de passe) est le même sur les trois sites ; un compte SDA ne donne <b>aucun</b> accès aux outils des autres sites, et inversement.</div>
+
+<h3>Étape 1 — Supabase : l'espace SDA Courtage (15 minutes)</h3>
+<p><b>S1.</b> supabase.com → ouvrir le projet <b>sites-clients</b>.</p>
+<p><b>S2. Créer l'espace.</b> <b>SQL Editor</b> → <i>New query</i> → coller <b>tout</b> le contenu de <code>supabase.sql</code> (à la racine du dépôt) → cliquer dans le texte sans rien sélectionner (le bouton doit afficher <b>Run</b>, pas « Run selected ») → <b>Run</b>.
+Rien à modifier dans le fichier. Le résultat, en bas, affiche <b>3 lignes</b> :</p>
+<table>
+  <tr><th>email</th><th>nom</th><th>role</th></tr>
+  <tr><td>votre e-mail (repris de L'Express)</td><td>Super admin</td><td>super_admin</td></tr>
+  <tr><td>sdacourtage@gmail.com</td><td>Sabrina Derly</td><td>admin</td></tr>
+  <tr><td>gestion.sdacourtage@gmail.com</td><td>Léolise Calif</td><td>gestionnaire</td></tr>
+</table>
+<p class="small">Votre accès super admin est repris automatiquement de votre compte super admin de L'Express : aucune adresse à taper. On peut relancer ce fichier après une mise à jour du site : rien n'est effacé.</p>
+
+<p><b>S3. Rendre l'espace visible pour le site.</b> <b>Project Settings</b> (roue dentée) → <b>Data API</b> → <i>Exposed schemas</i> : ajouter <code>sda_courtage</code>. Garder ceux qui y sont déjà (<code>lexpress</code>, <code>womenbusiness</code>, <code>public</code>, <code>graphql_public</code>) → <b>Save</b>.<br>
+<b>Sans cette étape, le site n'enregistre pas les rendez-vous et l'espace équipe affiche une erreur.</b></p>
+
+<p><b>S4. Adresses autorisées.</b> <b>Authentication → URL Configuration</b> :</p>
+<ul>
+  <li><i>Site URL</i> : <b>ne pas changer</b> (elle reste celle du restaurant).</li>
+  <li><i>Redirect URLs</i> → <b>Add URL</b> : <code>https://sda-courtage.fr/**</code> et <code>https://www.sda-courtage.fr/**</code> → <b>Save</b>.
+  (<code>https://beatrice971pro-art.github.io/**</code> est déjà là depuis Women Business.)</li>
+</ul>
+
+<p><b>S5. Les comptes de Sabrina et Léolise.</b> <b>Authentication → Users → Add user → Create new user</b>, deux fois, en cochant <b>Auto Confirm User</b> :</p>
+<ul>
+  <li><code>sdacourtage@gmail.com</code> + un mot de passe provisoire (8 caractères minimum) ;</li>
+  <li><code>gestion.sdacourtage@gmail.com</code> + un mot de passe provisoire.</li>
+</ul>
+<p>Leur donner le mot de passe de vive voix ou par téléphone ; elles le changent ensuite dans <b>Espace équipe → Mon compte</b>.
+Votre propre identifiant existe déjà (celui de L'Express) : rien à créer.
+Ne pas toucher à <i>Sign In / Providers</i> (les inscriptions restent ouvertes pour Women Business ; un compte créé ailleurs n'a aucun accès à l'espace SDA).</p>
+
+<p><b>S6. Les e-mails.</b> Le réglage SMTP est commun à tout le projet : il est au nom de <b>Women Business</b>. <b>Ne pas le changer</b>, sinon les adhérentes de Women Business recevraient des e-mails au nom de SDA.
+SDA n'en a pas besoin : les comptes sont créés avec un mot de passe (S5). Seul un « mot de passe oublié » enverrait un e-mail, au modèle neutre commun aux sites ; si l'expéditeur gêne, vous pouvez aussi redonner un mot de passe vous-même dans <b>Authentication → Users</b>.</p>
+
+<p><b>S7. <code>js/config.js</code></b> : rien à faire. L'adresse du projet et la clé <i>anon public</i> sont déjà remplies (les mêmes que pour L'Express et Women Business), avec l'espace <code>sda_courtage</code> et les domaines <code>sda-courtage.fr</code> et <code>beatrice971pro-art.github.io</code>.
+Ailleurs (fichier ouvert sur l'ordinateur, aperçu), le site fonctionne en <b>mode démonstration</b> avec <code>js/data.js</code> et n'écrit rien dans la base.
+Cette clé est faite pour être publique. <b>Ne jamais</b> mettre la clé <i>service_role</i> ni la clé <i>Secret</i> dans un fichier du site.</p>
+
+<h3>Étape 2 — GitHub : mettre le site en ligne (5 minutes)</h3>
+<p><b>G1. Les fichiers sur <code>main</code></b> : c'est fait, le site est sur la branche <code>main</code> du dépôt <code>sda_courtage</code>.</p>
+<p><b>G2. Dépôt public.</b> GitHub Pages gratuit exige un dépôt <b>public</b> : <i>Settings → General → Danger Zone → Change visibility → Public</i>. Aucun secret n'est dans le dépôt (seulement la clé <i>anon public</i>, et pas votre e-mail).</p>
+<p><b>G3. Activer GitHub Pages.</b> <i>Settings → Pages</i> : <i>Source</i> = <b>Deploy from a branch</b>, <i>Branch</i> = <b>main</b>, dossier <b>/ (root)</b> → <b>Save</b>.</p>
+<p><b>G4. Mettre à jour plus tard</b> : modifier un fichier sur GitHub (icône crayon → <i>Commit changes</i>) ; le site se met à jour seul en 1 à 2 minutes. Les contenus modifiés dans l'espace équipe n'ont besoin d'aucune mise à jour sur GitHub.</p>
+
+<h3>Étape 3 — Le nom de domaine OVH (15 minutes + attente)</h3>
+<p><b>D1. (Recommandé) Protéger le domaine côté GitHub</b> : photo de profil → <b>Settings → Pages → Add a domain</b> → <code>sda-courtage.fr</code> → GitHub affiche un enregistrement <b>TXT</b> (<code>_github-pages-challenge-beatrice971pro-art</code>) à ajouter chez OVH (D2), puis <b>Verify</b>.</p>
+<p><b>D2. La zone DNS chez OVH</b> : <b>Web Cloud → Noms de domaine → <code>sda-courtage.fr</code> → Zone DNS</b> :</p>
+<ul>
+  <li><b>supprimer</b> l'enregistrement <b>A</b> du domaine nu (<code>213.186.33.5</code>, la page d'attente d'OVH), l'enregistrement <b>A</b> de <code>www</code> et le <b>TXT</b> <code>www</code> « 3|welcome » ;</li>
+  <li><b>ne pas toucher</b> aux <b>NS</b>, <b>MX</b>, <b>SPF</b> et à ceux qui commencent par <code>autoconfig</code>, <code>autodiscover</code> ou <code>_</code> ;</li>
+  <li><b>ajouter 4 enregistrements A</b> (sous-domaine vide) : <code>185.199.108.153</code> · <code>185.199.109.153</code> · <code>185.199.110.153</code> · <code>185.199.111.153</code> ;</li>
+  <li>(facultatif) 4 enregistrements <b>AAAA</b> : <code>2606:50c0:8000::153</code> · <code>2606:50c0:8001::153</code> · <code>2606:50c0:8002::153</code> · <code>2606:50c0:8003::153</code>. Qu'il n'y en ait pas aujourd'hui est normal ;</li>
+  <li><b>ajouter 1 CNAME</b> : sous-domaine <code>www</code> → cible <code>beatrice971pro-art.github.io.</code> (avec le point final) ;</li>
+  <li>le cas échéant, le <b>TXT</b> de D1.</li>
+</ul>
+<p><b>D3.</b> Dans le dépôt : <i>Settings → Pages → Custom domain</i> = <code>sda-courtage.fr</code> → <b>Save</b> (le fichier <code>CNAME</code> du dépôt contient déjà ce domaine : ne pas le supprimer).</p>
+<p><b>D4.</b> Attendre que le contrôle DNS soit vert (de quelques minutes à 24 h), puis cocher <b>Enforce HTTPS</b>.</p>
+<p><b>D5.</b> Ouvrir <b>https://sda-courtage.fr</b> : le site s'affiche. Ensuite, Google Search Console → ajouter <code>sda-courtage.fr</code> → envoyer <code>https://sda-courtage.fr/sitemap.xml</code>.</p>
+
+<h3>Étape 4 — Vérifications (10 minutes)</h3>
+<ul>
+  <li>☐ <b>V1.</b> <b>https://sda-courtage.fr</b> s'ouvre, et <code>www</code> y redirige.</li>
+  <li>☐ <b>V2.</b> <b>https://sda-courtage.fr/admin.html</b> → se connecter avec <b>votre</b> identifiant habituel → toutes les rubriques, y compris « Structure &amp; sauvegardes ».</li>
+  <li>☐ <b>V3.</b> Prendre un rendez-vous test sur « L'agence » → le message vert « Demande bien enregistrée » s'affiche → il apparaît dans <b>Espace équipe → Rendez-vous</b> ; le créneau est ensuite barré sur le site. Puis l'annuler.</li>
+  <li>☐ <b>V4.</b> Publier une actualité test avec une image téléversée → elle apparaît sur la page Actualités → la supprimer.</li>
+  <li>☐ <b>V5.</b> Connexion de Sabrina et de Léolise testée ; Léolise ne voit pas « Offres », « Coordonnées », « Équipe ».</li>
+  <li>☐ <b>V6.</b> Scanner le QR code de l'affiche du jeu concours avec un téléphone → la souscription « Contrat obsèques » s'ouvre.</li>
+</ul>
+
+<h2 class="pb">3. Qui peut faire quoi</h2>
+<table>
+  <tr><th>Rubrique de l'espace équipe</th><th>Gestionnaire<br>(Léolise)</th><th>Admin<br>(Sabrina)</th><th>Super admin<br>(vous)</th></tr>
+  <tr><td>Rendez-vous : voir, confirmer, ajouter, noter</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Demandes (devis, souscriptions, contacts) : voir, changer le statut</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Supprimer une demande</td><td class="no">Non</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Fiche « Découverte des besoins »</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Jeu concours : participants et tirage au sort</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Publications : actualités, bandeaux d'alerte, affiches, fermetures exceptionnelles</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Coordonnées, horaires, offres (textes, formules, pièces, promotions), FAQ</td><td class="no">Non</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Équipe : ajouter / suspendre des gestionnaires</td><td class="no">Non</td><td class="yes">Oui</td><td class="yes">Oui</td></tr>
+  <tr><td>Structure du site : blocs JSON bruts, identifiants d'offres, questions des formulaires, sauvegardes / import, comptes admin</td><td class="no">Non</td><td class="no">Non</td><td class="yes">Oui</td></tr>
+  <tr><td>Pages, menus, design, code (fichiers du site)</td><td class="no">Non</td><td class="no">Non</td><td class="yes">Oui (hors ligne)</td></tr>
+</table>
+<p class="small">Ces droits sont appliqués par la base de données elle-même (règles RLS), pas seulement par l'affichage : un gestionnaire ne peut pas modifier une offre, même en contournant l'interface.</p>
+
+<h2>4. Utilisation au quotidien</h2>
+<p>Adresse : <b>https://sda-courtage.fr/admin.html</b> (lien « Espace équipe » en bas de chaque page). Sur ordinateur, tablette ou téléphone.</p>
+
+<h3>Rendez-vous</h3>
+<ul>
+  <li>Les rendez-vous pris sur le site arrivent avec le statut <b>Nouveau</b>, classés par jour (aujourd'hui en rouge, avec un compteur dans le menu).</li>
+  <li><b>WhatsApp</b> ouvre un message de confirmation déjà rédigé pour le client ; <b>Appeler</b> lance l'appel.</li>
+  <li>Changer le statut : Confirmé → Honoré / traité, ou Annulé (le créneau redevient libre sur le site).</li>
+  <li><b>+ Ajouter un rendez-vous</b> : pour un rendez-vous pris par téléphone ou à l'accueil (il bloque aussi le créneau).</li>
+  <li><b>Note</b> : remarque interne, jamais visible du client.</li>
+</ul>
+
+<h3>Fiche « Découverte des besoins » (pendant le rendez-vous)</h3>
+<ul>
+  <li>Depuis un rendez-vous : bouton <b>Fiche découverte</b> (nom et téléphone déjà remplis). Ou menu <b>Fiche découverte</b> pour une fiche vierge.</li>
+  <li>Mêmes rubriques que la fiche papier : coordonnées, situation familiale, enfants, profession, besoins, ce que le client n'a pas, proposition.</li>
+  <li><b>Imprimer / PDF</b> : produit la fiche au format A4 avec logo et mentions légales SDA (choisir « Enregistrer au format PDF » pour l'archiver). <b>Copier le texte</b> : à coller dans votre outil de gestion. <b>Envoyer au client</b> : e-mail récapitulatif (agence en copie).</li>
+  <li><b>RDV honoré</b> : passe le rendez-vous en « traité » avec la mention « Fiche découverte remplie ».</li>
+</ul>
+<div class="box warn"><b>Choix de la gérante :</b> l'agence dispose déjà d'outils de gestion administrative. La fiche n'est donc <b>pas archivée sur le site</b> : elle sert pendant l'entretien, puis le PDF ou le texte est classé dans votre outil habituel. Un brouillon reste sur l'appareil jusqu'à la fermeture de l'onglet (aucune perte en cas de fausse manipulation), « Nouvelle fiche » l'efface.</div>
+
+<h3>Demandes</h3>
+<p>Toutes les demandes envoyées depuis le site, avec leur numéro de dossier (DEV-…, SOU-…, RDV-…, MSG-…). Filtrer par type ou statut, rechercher par nom, téléphone ou numéro. Cliquer sur une ligne pour voir le détail, appeler, écrire, changer le statut et ajouter une note. Les pièces justificatives ne passent pas par le site : le client les envoie par WhatsApp, e-mail ou à l'agence.</p>
+
+<h3>Publications</h3>
+<table>
+  <tr><th>Rubrique</th><th>Effet sur le site</th></tr>
+  <tr><td>Actualités</td><td>Page Actualités + dernière actualité sur l'accueil. Image téléversable (redimensionnée automatiquement). Bouton facultatif (ex. <code>souscrire.html?offre=obseques</code>).</td></tr>
+  <tr><td>Bandeaux d'alerte</td><td>Bandeau en haut de toutes les pages entre deux dates. Types : info, fermeture, vigilance (cyclone), promo.</td></tr>
+  <tr><td>Affiches / campagnes</td><td>Galerie d'affiches de la page Actualités (agrandissement au clic).</td></tr>
+  <tr><td>Fermetures exceptionnelles</td><td>Jour affiché fermé, plus de créneaux de rendez-vous ce jour-là, bandeau rouge automatique 7 jours avant.</td></tr>
+</table>
+<p>Toujours terminer par <b>Enregistrer et publier</b> : c'est en ligne immédiatement. Chaque enregistrement est historisé (retour arrière possible par le super admin).</p>
+
+<h3 class="pb">Jeu concours de Noël « Sakifo Obsèques »</h3>
+<div class="poster">
+  <img src="../assets/img/jeu-concours-sakifo.jpg" alt="Affiche du jeu concours">
+  <div>
+    <p><b>Affiche modifiée :</b> un QR code « Scannez et souscrivez ! » a été ajouté en bas à gauche. Il ouvre directement la souscription en ligne du contrat obsèques :<br><code>https://sda-courtage.fr/souscrire.html?offre=obseques&amp;src=jeu-noel</code><br><span class="small">(le QR code fonctionnera dès que le domaine sera en ligne ; « src=jeu-noel » permet de repérer les souscriptions venues de l'affiche).</span></p>
+    <p><b>Sur le site :</b></p>
+    <ul>
+      <li>bandeau vert « Jeu concours de Noël » en haut de toutes les pages jusqu'au 31/12 ;</li>
+      <li>actualité dédiée + affiche dans la galerie ;</li>
+      <li>encart « Je souscris et je participe » sur la fiche « Contrat obsèques » et badge sur sa carte.</li>
+    </ul>
+    <p><b>Tirage le 31 décembre :</b> Espace équipe → <b>Jeu concours</b>. Les participants sont les demandes de souscription obsèques reçues du 14 au 31/12. Par défaut seuls les dossiers au statut <b>« Honoré / traité »</b> (contrat conclu) participent : passez chaque souscription signée à ce statut dans « Demandes ». Le bouton <b>Lancer le tirage au sort</b> désigne un gagnant au hasard et enregistre le résultat (date, gagnant, nombre de participants, auteur).</p>
+    <p class="small">Les dates du jeu et de l'encart se règlent dans Offres → Contrat obsèques → rubrique Promotion (admin).</p>
+  </div>
+</div>
+<div class="box warn">Pensez à rédiger le <b>règlement du jeu</b> (lot, conditions, modalités de désignation et d'information du gagnant) et à le tenir à disposition ; la page Mentions légales comporte un emplacement prévu.</div>
+
+<h2>5. Réservé à l'administratrice et au super admin</h2>
+<h3>Administratrice (Sabrina)</h3>
+<ul>
+  <li><b>Coordonnées & horaires</b> : téléphones, numéro WhatsApp et e-mail qui reçoivent les demandes, adresse, ORIAS, RCS ; horaires au format <code>8h00-12h30, 13h30-16h30</code> (vide = fermé). Les créneaux de rendez-vous en découlent (tranches de 30 min).</li>
+  <li><b>Offres</b> : nom, étiquette, textes, affiche, pièces à fournir (une par ligne), formules (<code>Nom * : garantie ; garantie</code>, l'étoile = « La plus choisie »), promotion.</li>
+  <li><b>Questions fréquentes</b> : les 5 premières sont sur l'accueil.</li>
+  <li><b>Équipe & accès</b> : donner, suspendre ou retirer l'accès d'un gestionnaire. Une nouvelle personne a aussi besoin d'un identifiant : le super admin le crée dans Supabase (<b>Authentication → Users → Add user</b>, <i>Auto Confirm User</i>), comme à l'étape S5.</li>
+</ul>
+<h3>Super admin</h3>
+<ul>
+  <li><b>Structure & sauvegardes</b> : édition JSON de chaque bloc (y compris identifiants d'offres et questions des formulaires), historique des versions avec restauration, export d'une sauvegarde complète, import.</li>
+  <li>Gestion des rôles admin et super admin (Équipe & accès).</li>
+  <li>Toute évolution des pages, du menu, du design ou des formulaires se fait dans les fichiers du site, puis on redéploie.</li>
+</ul>
+
+<h2>6. Sécurité, RGPD et points restant à compléter</h2>
+<ul>
+  <li>Les demandes ne sont lisibles que par l'équipe connectée ; le public ne voit que les heures déjà réservées (pas les noms).</li>
+  <li>Une personne connectée mais absente de l'équipe n'a accès à rien. Pour couper un accès : Équipe → décocher « Actif ».</li>
+  <li>Durée de conservation annoncée : 3 ans. Une fois par an, le super admin peut lancer la purge (ligne commentée, section 7 de <code>supabase.sql</code>).</li>
+  <li>Faire une <b>sauvegarde</b> (export JSON) avant toute grosse modification.</li>
+</ul>
+<table>
+  <tr><th>À compléter</th><th>Où</th></tr>
+  <tr><td>Médiateur, règlement du jeu</td><td><code>mentions.html</code></td></tr>
+</table>
+<p class="small">Déjà renseignés depuis la fiche « Découverte des besoins » : SAS au capital de 1 000 €, RCS Pointe-à-Pitre 938 786 514, ORIAS n° 25000790, directrice de la publication Sabrina Derly.</p>
+
+<h2>7. Dépannage</h2>
+<table>
+  <tr><th>Symptôme</th><th>Solution</th></tr>
+  <tr><td>admin.html affiche « fonctionne uniquement sur https://sda-courtage.fr/admin.html »</td><td>La page est ouverte ailleurs (fichier local, aperçu) : c'est le mode démonstration. Ouvrir l'adresse du site.</td></tr>
+  <tr><td>Le site s'affiche mais les rendez-vous ne remontent pas / l'espace équipe affiche une erreur « schema must be one of… »</td><td>Ajouter <code>sda_courtage</code> dans Settings → Data API → Exposed schemas (étape S3).</td></tr>
+  <tr><td>« Accès non autorisé » après connexion</td><td>L'e-mail n'est pas dans Équipe, ou il est suspendu. Vérifier l'orthographe (minuscules).</td></tr>
+  <tr><td>Le lien de connexion renvoie vers un autre site du projet</td><td>Ajouter <code>https://sda-courtage.fr/**</code> dans Authentication → URL Configuration → Redirect URLs (étape S4).</td></tr>
+  <tr><td>Pas d'e-mail de connexion reçu</td><td>Regarder les spams ; sinon redonner un mot de passe depuis Authentication → Users (étape S6).</td></tr>
+  <tr><td>« Enregistrement refusé » dans une rubrique</td><td>Le rôle ne permet pas cette modification (voir tableau §3).</td></tr>
+  <tr><td>Une modification n'apparaît pas sur le site</td><td>Recharger la page ; vérifier les dates (bandeau, promotion) et la case « Affiché ».</td></tr>
+  <tr><td>Erreur sur une page après une modification JSON</td><td>Structure & sauvegardes → bloc concerné → historique → charger la version précédente → enregistrer, ou « Remettre la valeur par défaut ».</td></tr>
+</table>
+
+</body>
+</html>
