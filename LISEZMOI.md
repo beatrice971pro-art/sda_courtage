@@ -1,6 +1,6 @@
 # Site internet SDA Courtage — https://sda-courtage.fr
 
-Site statique (HTML / CSS / JavaScript) : il s'héberge partout (OVH, o2switch, Netlify, Vercel…).
+Site statique (HTML / CSS / JavaScript) publié par **GitHub Pages** (branche `main`, domaine dans le fichier `CNAME`).
 Les contenus modifiables, les demandes et les comptes de l'équipe sont dans **Supabase** (projet « Sites clients »,
 tables préfixées `sda_`). Sans Supabase configuré, le site fonctionne seul avec `js/data.js`.
 
@@ -21,7 +21,7 @@ pour l'outil de gestion de l'agence : elle n'est pas archivée sur le site.
 - `js/cms.js` : lecture du contenu publié, enregistrement des demandes, créneaux déjà réservés.
 - `admin.html`, `js/admin.js`, `css/admin.css`, `js/vendor/supabase.js` (supabase-js 2.45.4).
 - `supabase/schema.sql` : tables, règles de sécurité (RLS), bucket d'images, comptes de l'équipe.
-- `robots.txt`, `sitemap.xml`, `.htaccess` (Apache) et `_headers` (Netlify).
+- `robots.txt`, `sitemap.xml`, `CNAME` (domaine GitHub Pages) et `.nojekyll` (publication des fichiers tels quels).
 
 ## Comment les demandes arrivent à l'agence
 Quand un visiteur valide un formulaire (devis, souscription, rendez-vous, contact), la demande est enregistrée dans
@@ -52,7 +52,7 @@ Au quotidien : dans l'espace équipe (`admin.html`). Les valeurs par défaut res
 
 ## Avant la mise en ligne
 1. ORIAS (25000790), RCS/SIREN (938 786 514) et forme juridique sont renseignés. Restent à compléter dans `mentions.html` :
-   hébergeur, région du projet Supabase, médiateur, règlement du jeu concours.
+   région du projet Supabase, médiateur, règlement du jeu concours.
 2. Vérifier les formules et pièces proposées pour l'auto, l'habitation, la prévoyance et le voyage.
 
 ## Prévisualiser en local

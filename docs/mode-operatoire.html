@@ -55,8 +55,8 @@
 
 <h3>Sommaire</h3>
 <ol class="toc">
-  <li>Contenu du zip</li>
-  <li>Mise en ligne (super admin) : Supabase, configuration, hébergement, domaine, comptes</li>
+  <li>Contenu du site (zip et dépôt GitHub)</li>
+  <li>Mise en ligne (super admin) : Supabase, configuration, GitHub Pages, domaine, comptes</li>
   <li>Qui peut faire quoi</li>
   <li>Utilisation au quotidien : rendez-vous, demandes, fiche découverte, publications, jeu concours</li>
   <li>Réservé à l'administratrice et au super admin</li>
@@ -64,7 +64,7 @@
   <li>Dépannage</li>
 </ol>
 
-<h2>1. Contenu du zip</h2>
+<h2>1. Contenu du site (zip et dépôt GitHub)</h2>
 <table>
   <tr><th>Élément</th><th>Rôle</th></tr>
   <tr><td><code>index.html</code>, <code>assurances.html</code>, <code>offre.html</code>, <code>devis.html</code>, <code>souscrire.html</code>, <code>agence.html</code>, <code>actualites.html</code>, <code>mentions.html</code></td><td>Les pages publiques du site.</td></tr>
@@ -73,7 +73,7 @@
   <tr><td><code>js/data.js</code></td><td>Contenu par défaut (utilisé tant que rien n'a été modifié dans l'espace équipe).</td></tr>
   <tr><td><code>supabase/schema.sql</code></td><td>Script à exécuter une fois dans Supabase (tables, sécurité, stockage des images, comptes).</td></tr>
   <tr><td><code>assets/img/jeu-concours-sakifo.jpg</code></td><td>Affiche du jeu concours avec QR code vers la souscription en ligne.</td></tr>
-  <tr><td><code>robots.txt</code>, <code>sitemap.xml</code>, <code>.htaccess</code>, <code>_headers</code></td><td>Référencement et réglages d'hébergement (Apache ou Netlify).</td></tr>
+  <tr><td><code>robots.txt</code>, <code>sitemap.xml</code>, <code>CNAME</code>, <code>.nojekyll</code></td><td>Référencement et réglages GitHub Pages (nom de domaine, publication des fichiers tels quels).</td></tr>
   <tr><td><code>docs/mode-operatoire.html</code></td><td>Source de ce document.</td></tr>
 </table>
 
@@ -106,18 +106,23 @@
 };</pre>
 <p class="small">La clé « anon » est publique par conception ; la sécurité repose sur les règles RLS du script (testées pour chaque rôle).</p>
 
-<h3><span class="step">4</span>Hébergement et nom de domaine sda-courtage.fr</h3>
+<h3><span class="step">4</span>Hébergement sur GitHub Pages et nom de domaine sda-courtage.fr</h3>
+<p>Comme les autres sites clients, le site est publié par <b>GitHub Pages</b> depuis le dépôt <code>beatrice971pro-art/sda_courtage</code>. Il n'y a rien à téléverser à la main : GitHub publie le contenu de la branche choisie.</p>
 <ol>
-  <li>Déposer <b>tout le contenu du zip</b> (pas le dossier parent) à la racine de l'hébergement utilisé pour les sites clients.</li>
-  <li>Chez le registrar de <b>sda-courtage.fr</b>, faire pointer le domaine vers l'hébergeur :
+  <li>Fusionner la branche de travail dans <code>main</code> (pull request), après avoir renseigné <code>js/config.js</code> (étape 3).</li>
+  <li>GitHub → dépôt → <b>Settings → Pages</b> → <b>Source : Deploy from a branch</b> → branche <code>main</code>, dossier <code>/ (root)</code> → <b>Save</b>.<br>
+    <span class="small">Si le dépôt est privé, GitHub Pages demande une offre payante (comme pour vos autres sites s'ils sont privés) ; sinon passer le dépôt en public : il ne contient aucun secret (la clé « anon » est publique par conception, et votre e-mail super admin ne figure pas dans le dépôt).</span></li>
+  <li>Même page, <b>Custom domain</b> : <code>sda-courtage.fr</code> → <b>Save</b>. Le fichier <code>CNAME</code> du dépôt contient déjà ce domaine.</li>
+  <li>Chez le registrar de <b>sda-courtage.fr</b>, créer les enregistrements DNS de GitHub Pages :
     <table>
-      <tr><th>Hébergeur</th><th>Enregistrements DNS</th></tr>
-      <tr><td>Netlify</td><td>Ajouter le domaine dans le site Netlify, puis <code>A @ → 75.2.60.5</code> et <code>CNAME www → &lt;votre-site&gt;.netlify.app</code> (ou DNS Netlify).</td></tr>
-      <tr><td>Vercel</td><td><code>A @ → 76.76.21.21</code> et <code>CNAME www → cname.vercel-dns.com</code>.</td></tr>
-      <tr><td>OVH / o2switch (Apache)</td><td>Le domaine pointe sur l'hébergement mutualisé ; le fichier <code>.htaccess</code> force le HTTPS et la version sans « www ».</td></tr>
+      <tr><th>Type</th><th>Nom</th><th>Valeur</th></tr>
+      <tr><td>A</td><td>@</td><td><code>185.199.108.153</code>, <code>185.199.109.153</code>, <code>185.199.110.153</code>, <code>185.199.111.153</code> (4 enregistrements)</td></tr>
+      <tr><td>AAAA (facultatif)</td><td>@</td><td><code>2606:50c0:8000::153</code>, <code>2606:50c0:8001::153</code>, <code>2606:50c0:8002::153</code>, <code>2606:50c0:8003::153</code></td></tr>
+      <tr><td>CNAME</td><td>www</td><td><code>beatrice971pro-art.github.io</code></td></tr>
     </table>
-    <span class="small">Vérifiez les valeurs exactes affichées par votre hébergeur au moment de l'ajout du domaine.</span></li>
-  <li>Activer le certificat HTTPS (automatique sur Netlify/Vercel, « SSL Let's Encrypt » chez OVH/o2switch).</li>
+    <span class="small">Supprimer les anciens enregistrements A / CNAME du domaine (page parking du registrar). La propagation prend de quelques minutes à quelques heures. Conseillé : vérifier le domaine dans les réglages GitHub du compte (Settings → Pages → Verified domains) pour qu'aucun autre compte ne puisse l'utiliser.</span></li>
+  <li>Quand GitHub indique « DNS check successful », cocher <b>Enforce HTTPS</b> (certificat automatique). « www » redirige alors vers sda-courtage.fr.</li>
+  <li>Ensuite, chaque modification fusionnée dans <code>main</code> est en ligne en une à deux minutes. Les contenus modifiés dans l'espace équipe (Supabase) n'ont pas besoin de redéploiement.</li>
   <li>Une fois en ligne : Google Search Console → ajouter <code>sda-courtage.fr</code> → envoyer <code>https://sda-courtage.fr/sitemap.xml</code>.</li>
 </ol>
 
@@ -237,7 +242,7 @@
   <tr><th>À compléter</th><th>Où</th></tr>
   <tr><td>Votre e-mail super admin</td><td><code>supabase/schema.sql</code>, section 7 (avant exécution)</td></tr>
   <tr><td>URL et clé publique Supabase</td><td><code>js/config.js</code></td></tr>
-  <tr><td>Hébergeur du site, région du projet Supabase, médiateur, règlement du jeu</td><td><code>mentions.html</code></td></tr>
+  <tr><td>Région du projet Supabase, médiateur, règlement du jeu</td><td><code>mentions.html</code></td></tr>
 </table>
 <p class="small">Déjà renseignés depuis la fiche « Découverte des besoins » : SAS au capital de 1 000 €, RCS Pointe-à-Pitre 938 786 514, ORIAS n° 25000790, directrice de la publication Sabrina Derly.</p>
 
