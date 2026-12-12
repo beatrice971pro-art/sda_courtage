@@ -15,7 +15,10 @@
   /* Schéma dédié au site dans le projet partagé (à ajouter dans Settings > Data API > Exposed schemas) */
   const SCHEMA = K.schema || "sda_courtage";
   SDA.SCHEMA = SCHEMA;
-  const H = { apikey: K.anonKey, Authorization: "Bearer " + K.anonKey, "Accept-Profile": SCHEMA };
+  /* Clé « publishable » (sb_publishable_…) : en-tête apikey seul.
+     Ancienne clé « anon » (JWT eyJ…) : apikey + Authorization. */
+  const H = { apikey: K.anonKey, "Accept-Profile": SCHEMA };
+  if (/^eyJ/.test(K.anonKey || "")) H.Authorization = "Bearer " + K.anonKey;
   const CACHE = "sda_cms_v1";
   const apply = (rows) => (rows || []).forEach((r) => {
     const v = SDA.KEYS[r.cle];
