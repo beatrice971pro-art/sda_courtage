@@ -43,9 +43,9 @@
      du visiteur, adressée à l'agence. Le visiteur n'a plus qu'à appuyer sur « Envoyer ». Aucune plateforme tierce. */
   SDA.message = (titre, ref, details) => `Bonjour SDA Courtage,\n\n${titre} n° ${ref}\n\n${Object.entries(details).map(([k, v]) => `${k} : ${v}`).join("\n")}\n\nMerci !`;
   /* Bloc « Dernière étape » : deux gros boutons WhatsApp / e-mail + rappel du n° */
-  SDA.sendButtons = (box, { titre, ref, details }) => {
+  SDA.sendButtons = (box, { titre, ref, details, type, meta }) => {
     const txt = SDA.message(titre, ref, details);
-    box.innerHTML = `<div class="panel-sm" style="background:var(--amber-soft);border-color:#F0D9A0;text-align:left">
+    box.innerHTML = `<div class="panel-sm" data-send-note style="background:var(--amber-soft);border-color:#F0D9A0;text-align:left">
         <b>Dernière étape : envoyez-nous votre demande</b><br>
         <span class="muted">Choisissez WhatsApp ou e-mail : votre application s'ouvre avec le message déjà rédigé pour l'agence. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</span></div>
       <div class="row" style="justify-content:center">
@@ -54,6 +54,13 @@
       </div>
       <span class="hint">Pas de WhatsApp ni de messagerie sur cet appareil ? Appelez le ${C.telMobile} en indiquant le n° ${esc(ref)}.</span>`;
     box.style.cssText = "display:flex;flex-direction:column;gap:16px;align-items:center;width:100%;max-width:620px";
+    /* Enregistrement auprès de l'agence (espace équipe), si Supabase est configuré */
+    if (type && SDA.db) SDA.db.save(Object.assign({ ref, type, details }, meta || {})).then((ok) => {
+      const n = $("[data-send-note]", box); if (!ok || !n) return;
+      n.style.background = "var(--green-soft)"; n.style.borderColor = "#B9DDC6";
+      n.innerHTML = `<b style="color:var(--green)">${SDA.icon("check", 18)} Demande bien enregistrée auprès de l'agence</b><br>
+        <span class="muted">Un conseiller la traite et vous recontacte. Pour aller plus vite, vous pouvez aussi nous l'envoyer par WhatsApp ou e-mail (facultatif).</span>`;
+    });
   };
   SDA.store = { read, write, alertes: () => SDA.ALERTES || [] };
   SDA.newRef = (prefix) => {
@@ -163,8 +170,8 @@
     <div><h4>Professionnels</h4>${SDA.OFFRES.filter((o) => o.cat === "pro").map((o) => `<a href="offre.html?id=${o.id}">${o.nom}</a>`).join("")}<h4 style="margin-top:20px">En ligne</h4><a href="devis.html">Demander un devis</a><a href="assurances.html">Souscrire en ligne</a><a href="agence.html#rdv">Prendre rendez-vous</a></div>
     <div><h4>Contact</h4><span style="display:block;padding:4px 0">${C.adresse.join("<br>")}</span><a href="tel:${C.telFixeIntl}">${C.telFixe}</a><a href="tel:${C.telMobileIntl}">${C.telMobile}</a><a href="mailto:${C.email}">${C.email}</a></div>
   </div>
-  <div class="legal"><span>© ${new Date().getFullYear()} ${C.nom} · Intermédiaire en assurances immatriculé à l'ORIAS n° ${C.orias} · SIREN ${C.siren}</span>
-  <span class="row" style="gap:16px"><a href="mentions.html" style="display:inline">Mentions légales &amp; confidentialité</a></span></div>
+  <div class="legal"><span>© ${new Date().getFullYear()} ${C.nom} · ${C.forme || ""} · ${C.rcs || "SIREN " + C.siren} · Intermédiaire en assurances immatriculé à l'ORIAS n° ${C.orias} (www.orias.fr)</span>
+  <span class="row" style="gap:16px"><a href="mentions.html" style="display:inline">Mentions légales &amp; confidentialité</a><a href="admin.html" style="display:inline" rel="nofollow">Espace équipe</a></span></div>
 </div></footer>
 <div class="fab">
   <a class="wa" href="https://wa.me/${C.whatsapp}" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">${I("wa", 26, 'stroke="#fff"')}</a>
@@ -203,7 +210,7 @@
   SDA.offerCard = (o) => `<article class="card">
     <a class="thumb" href="offre.html?id=${o.id}" tabindex="-1" aria-hidden="true"><img src="${o.img}" alt="" loading="lazy"></a>
     <div class="body">
-      <span class="tag ${o.cat === "pro" ? "pro" : ""}">${esc(o.tag)}</span>
+      <span class="row" style="gap:6px"><span class="tag ${o.cat === "pro" ? "pro" : ""}">${esc(o.tag)}</span>${SDA.promoActive && SDA.promoActive(o) ? `<span class="tag ok">${esc(SDA.promoActive(o).titre)}</span>` : ""}</span>
       <h3><a href="offre.html?id=${o.id}" style="color:inherit;text-decoration:none">${esc(o.nom)}</a></h3>
       <p>${esc(o.resume)}</p>
       <div class="actions"><a class="btn btn-red btn-sm" href="souscrire.html?offre=${o.id}">Souscrire</a><a class="btn btn-line btn-sm" href="devis.html?offre=${o.id}">Devis</a><a class="btn btn-sm" href="offre.html?id=${o.id}" style="color:var(--ink)">Détails →</a></div>
@@ -224,5 +231,5 @@
     return ok;
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", layout); else layout();
+  SDA.onReady(layout);
 })();

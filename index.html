@@ -6,6 +6,13 @@
 <title>SDA Courtage — Courtier en assurances en Guadeloupe | Les Abymes</title>
 <meta name="description" content="SDA Courtage, courtier en assurances aux Abymes (Guadeloupe) : auto, malussés, habitation, mutuelle, obsèques, décennale, RC Pro, flottes. Devis gratuit et souscription en ligne.">
 <link rel="icon" href="assets/img/logo.jpg">
+<link rel="canonical" href="https://sda-courtage.fr/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sda-courtage.fr/">
+<meta property="og:title" content="SDA Courtage — Courtier en assurances en Guadeloupe">
+<meta property="og:description" content="Auto, malussés, habitation, mutuelle, obsèques, décennale, RC Pro, flottes. Devis gratuit et souscription en ligne.">
+<meta property="og:image" content="https://sda-courtage.fr/assets/img/offre-auto.jpg">
+<meta property="og:locale" content="fr_FR">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -144,9 +151,11 @@
 
 </main>
 <script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cms.js"></script>
 <script src="js/app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+SDA.onReady(() => {
   const { $, $$, esc } = SDA;
   /* Profils */
   const PROFILES = {
@@ -187,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* Actu + FAQ */
   const n = SDA.ACTUS[0];
   $("#last-news").innerHTML = `<span class="news-date">${SDA.fmtDate(n.date)}</span><h4 class="serif" style="font-size:22px;margin:6px 0">${esc(n.titre)}</h4><p class="muted" style="margin:0 0 12px">${esc(n.texte)}</p><a href="actualites.html" style="font-weight:800">Toutes les actualités →</a>`;
-  $("#faq").innerHTML = SDA.FAQ.slice(0, 5).map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+  $("#faq").innerHTML = SDA.FAQ.slice(0, 5).map((f, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(f.q)}</summary><p>${esc(f.r)}</p></details>`).join("");
 });
 </script>
 </body>
