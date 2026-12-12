@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Disallow: /supabase/
+Disallow: /supabase.sql
 
 Sitemap: https://sda-courtage.fr/sitemap.xml
