@@ -10,6 +10,7 @@
 window.SDA_SUPABASE = {
   url: "https://VOTRE-PROJET.supabase.co",
   anonKey: "VOTRE_CLE_ANON_PUBLIQUE",
+  schema: "sda_courtage",      // schéma dédié au site (Settings > Data API > Exposed schemas)
   bucket: "sda-courtage",
   siteUrl: "https://sda-courtage.fr"
 };

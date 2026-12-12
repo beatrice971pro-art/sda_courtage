@@ -49,7 +49,7 @@
 <div class="box">
   <b>En bref.</b> Le site reste un site statique rapide. Le contenu modifiable (actualités, bandeaux, affiches, offres, horaires…),
   les demandes des visiteurs (rendez-vous, devis, souscriptions, contacts) et les comptes de l'équipe sont dans Supabase,
-  dans le projet <b>« Sites clients »</b> (comme L'Express et Women Business). Toutes les tables SDA commencent par <code>sda_</code> :
+  dans le projet <b>« sites-clients »</b>. Comme pour L'Express et Women Business, SDA a son propre schéma, <code>sda_courtage</code> :
   elles ne touchent à rien des autres sites.
 </div>
 
@@ -79,13 +79,14 @@
 
 <h2 class="pb">2. Mise en ligne (super admin)</h2>
 
-<h3><span class="step">1</span>Supabase : créer les tables SDA dans le projet « Sites clients »</h3>
+<h3><span class="step">1</span>Supabase : créer le schéma <code>sda_courtage</code> dans le projet « sites-clients »</h3>
 <ol>
-  <li>Ouvrir le fichier <code>supabase/schema.sql</code> et remplacer <code>VOTRE_EMAIL_SUPER_ADMIN</code> (section 7, en bas) par <b>votre</b> adresse e-mail de connexion.</li>
-  <li>Supabase → projet <b>Sites clients</b> → <b>SQL Editor</b> → <b>New query</b> → coller tout le fichier → <b>Run</b>.</li>
-  <li>Vérifier dans <b>Table Editor</b> : <code>sda_membres</code> (3 lignes), <code>sda_contenu</code>, <code>sda_contenu_historique</code>, <code>sda_demandes</code>. Dans <b>Storage</b> : le bucket public <code>sda-courtage</code>.</li>
+  <li>Ouvrir le fichier <code>supabase/schema.sql</code> et remplacer <code>VOTRE_EMAIL_SUPER_ADMIN</code> (section 8, en bas) par <b>votre</b> adresse e-mail, en gardant les apostrophes autour : <code>lower('vous@exemple.fr')</code>.</li>
+  <li>Supabase → projet <b>sites-clients</b> → <b>SQL Editor</b> → <b>New query</b> → coller tout le fichier → cliquer dans le texte pour ne <b>rien sélectionner</b> (le bouton doit afficher <b>Run</b> et non « Run selected ») → <b>Run</b>.</li>
+  <li><b>Settings → Data API → Exposed schemas</b> : ajouter <code>sda_courtage</code> (à côté des schémas de L'Express et Women Business) → <b>Save</b>. Sans cela, le site et l'espace équipe ne peuvent pas lire leurs données.</li>
+  <li>Vérifier dans <b>Table Editor</b>, schéma <code>sda_courtage</code> : <code>membres</code> (3 lignes), <code>contenu</code>, <code>contenu_historique</code>, <code>demandes</code>. Dans <b>Storage</b> : le bucket public <code>sda-courtage</code>.</li>
 </ol>
-<div class="box ok">Le script peut être relancé sans risque : il ne supprime aucune donnée et ne modifie que les objets <code>sda_…</code>.</div>
+<div class="box ok">Le script peut être relancé sans risque : il ne touche qu'au schéma <code>sda_courtage</code> et au bucket <code>sda-courtage</code>. Il retire aussi les anciennes tables <code>sda_…</code> créées dans <code>public</code> par la première version du script (elles ne contenaient que les 3 comptes, recréés aussitôt).</div>
 
 <h3><span class="step">2</span>Supabase : autoriser les connexions depuis sda-courtage.fr</h3>
 <ol>
@@ -97,10 +98,11 @@
 </ol>
 
 <h3><span class="step">3</span>Renseigner <code>js/config.js</code></h3>
-<p>Supabase → <b>Project Settings → API</b> : copier <b>Project URL</b> et la clé <b>anon public</b> (jamais la clé <i>service_role</i>).</p>
+<p>Adresse du projet : bouton vert <b>Connect</b> en haut, ou <b>Settings → Data API</b> (forme <code>https://&lt;Project ID&gt;.supabase.co</code>). Clé : <b>Settings → API Keys</b> → onglet <b>Legacy API Keys</b> → clé <b>anon public</b> (commence par <code>eyJ</code> ; jamais la clé <i>service_role</i>, ni la clé <code>sb_publishable_…</code>).</p>
 <pre>window.SDA_SUPABASE = {
   url: "https://xxxxxxxx.supabase.co",      // Project URL
   anonKey: "eyJhbGciOi...",                  // clé anon public
+  schema: "sda_courtage",                    // ne pas changer
   bucket: "sda-courtage",
   siteUrl: "https://sda-courtage.fr"
 };</pre>
@@ -250,6 +252,7 @@
 <table>
   <tr><th>Symptôme</th><th>Solution</th></tr>
   <tr><td>admin.html affiche « pas encore relié à Supabase »</td><td><code>js/config.js</code> n'est pas renseigné (ou l'ancien fichier est encore en cache : recharger avec Ctrl+F5).</td></tr>
+  <tr><td>Le site s'affiche mais les rendez-vous ne remontent pas / l'espace équipe affiche une erreur « schema must be one of… »</td><td>Ajouter <code>sda_courtage</code> dans Settings → Data API → Exposed schemas (étape 1).</td></tr>
   <tr><td>« Accès non autorisé » après connexion</td><td>L'e-mail n'est pas dans Équipe, ou il est suspendu. Vérifier l'orthographe (minuscules).</td></tr>
   <tr><td>Le lien de connexion renvoie vers un autre site du projet</td><td>Ajouter <code>https://sda-courtage.fr/admin.html</code> dans Authentication → Redirect URLs (étape 2).</td></tr>
   <tr><td>Pas d'e-mail de connexion reçu</td><td>Regarder les spams ; vérifier le SMTP du projet (limite d'envoi de Supabase par défaut) ; sinon utiliser le mot de passe.</td></tr>

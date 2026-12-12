@@ -1,8 +1,8 @@
 # Site internet SDA Courtage — https://sda-courtage.fr
 
 Site statique (HTML / CSS / JavaScript) publié par **GitHub Pages** (branche `main`, domaine dans le fichier `CNAME`).
-Les contenus modifiables, les demandes et les comptes de l'équipe sont dans **Supabase** (projet « Sites clients »,
-tables préfixées `sda_`). Sans Supabase configuré, le site fonctionne seul avec `js/data.js`.
+Les contenus modifiables, les demandes et les comptes de l'équipe sont dans **Supabase** (projet « sites-clients »,
+schéma dédié `sda_courtage`, à déclarer dans Settings > Data API > Exposed schemas). Sans Supabase configuré, le site fonctionne seul avec `js/data.js`.
 
 **Mise en ligne et utilisation : voir `MODE-OPERATOIRE.pdf`.**
 
