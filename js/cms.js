@@ -3,11 +3,16 @@
    - Charge le contenu publié depuis l'espace équipe (table sda_courtage.contenu)
      et remplace les valeurs par défaut de js/data.js.
    - Enregistre les demandes des visiteurs (table sda_courtage.demandes).
-   Sans configuration (js/config.js), tout fonctionne avec js/data.js.
+   Hors des domaines de js/config.js (aperçu, fichier local) : mode démonstration avec js/data.js.
    ========================================================== */
 (function () {
-  const K = window.SDA_SUPABASE || {};
-  const on = !!(K.url && K.anonKey && !/VOTRE/.test(K.url + K.anonKey));
+  const C = window.SDA_CONFIG || {};
+  const K = { url: C.supabaseUrl, anonKey: C.supabaseKey, schema: C.schema };
+  const hote = location.hostname;
+  const surDomaine = (C.domaines || []).some((d) => hote === d || hote.endsWith("." + d));
+  const on = !!(K.url && K.anonKey && surDomaine);
+  K.bucket = C.bucket;
+  SDA.SB = K;
   SDA.cloud = on;
   SDA.KEYS = { config: "CONFIG", horaires: "HORAIRES", fermetures: "FERMETURES", alertes: "ALERTES", offres: "OFFRES", actus: "ACTUS", campagnes: "CAMPAGNES", faq: "FAQ" };
   SDA.DEFAULTS = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(SDA.KEYS).map(([k, v]) => [k, SDA[v]]))));
@@ -15,8 +20,7 @@
   /* Schéma dédié au site dans le projet partagé (à ajouter dans Settings > Data API > Exposed schemas) */
   const SCHEMA = K.schema || "sda_courtage";
   SDA.SCHEMA = SCHEMA;
-  /* Clé « publishable » (sb_publishable_…) : en-tête apikey seul.
-     Ancienne clé « anon » (JWT eyJ…) : apikey + Authorization. */
+  /* Clé « anon public » (eyJ…) : apikey + Authorization. Une clé sb_publishable_ : apikey seul. */
   const H = { apikey: K.anonKey, "Accept-Profile": SCHEMA };
   if (/^eyJ/.test(K.anonKey || "")) H.Authorization = "Bearer " + K.anonKey;
   const CACHE = "sda_cms_v1";

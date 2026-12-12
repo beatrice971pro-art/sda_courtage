@@ -1,9 +1,9 @@
 /* ==========================================================
    SDA COURTAGE — Espace équipe (admin.html)
-   Rôles : super_admin > admin > gestionnaire (voir supabase/schema.sql)
+   Rôles : super_admin > admin > gestionnaire (voir supabase.sql)
    ========================================================== */
 (function () {
-  const K = window.SDA_SUPABASE || {};
+  const K = SDA.SB || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,7 +22,7 @@
   if (!SDA.cloud || !window.supabase) {
     show("login");
     $("#login-form").innerHTML = `<img src="assets/img/logo.jpg" alt="" class="login-logo"><h1 class="h3">Espace équipe</h1>
-      <p class="note-box">L'espace équipe n'est pas encore relié à Supabase. Renseignez l'adresse du projet et la clé publique dans <b>js/config.js</b> (voir le mode opératoire, étape 2).</p><a href="index.html" class="hint">← Retour au site</a>`;
+      <p class="note-box">L'espace équipe fonctionne uniquement sur <b>https://sda-courtage.fr/admin.html</b> (ici : aperçu, sans base de données).</p><a href="index.html" class="hint">← Retour au site</a>`;
     return;
   }
 

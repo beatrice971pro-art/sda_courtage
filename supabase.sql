@@ -2,11 +2,11 @@
 -- SDA COURTAGE — Schéma Supabase (projet partagé « sites-clients »)
 -- Comme les autres sites clients, SDA a son propre schéma : sda_courtage
 --
--- 1) AVANT D'EXÉCUTER : remplacez VOTRE_EMAIL_SUPER_ADMIN (section 8)
---    par votre adresse e-mail (garder les apostrophes : 'vous@exemple.fr').
--- 2) SQL Editor > New query > coller tout le fichier > Run
---    (sans rien sélectionner, sinon seul le texte sélectionné s'exécute).
--- 3) Settings > Data API > Exposed schemas : ajouter sda_courtage > Save.
+-- À coller en entier dans Supabase : SQL Editor → New query → Run
+-- (sans rien sélectionner, sinon seul le texte sélectionné s'exécute).
+-- Puis Project Settings → Data API → Exposed schemas : ajouter sda_courtage
+-- (garder lexpress, womenbusiness, public, graphql_public) → Save.
+-- Rien à modifier dans ce fichier : le super admin est repris de L'Express.
 --
 -- Le script peut être relancé sans risque (idempotent).
 -- =====================================================================
@@ -226,10 +226,24 @@ create policy sda_courtage_images_supprimer on storage.objects for delete to aut
 
 -- 8. Comptes de l'équipe -----------------------------------------------
 insert into sda_courtage.membres (email, nom, role) values
-  (lower('VOTRE_EMAIL_SUPER_ADMIN'),   'Super admin',    'super_admin'),
   ('sdacourtage@gmail.com',            'Sabrina Derly',  'admin'),
   ('gestion.sdacourtage@gmail.com',    'Léolise Calif',  'gestionnaire')
 on conflict (email) do update set nom = excluded.nom, role = excluded.role, actif = true;
 
+-- Super admin : le même compte que le super admin de Restaurant L'Express
+-- (lexpress.profils, rôle « admin »). Aucune adresse à écrire ici.
+do $$ begin
+  if to_regclass('lexpress.profils') is not null then
+    insert into sda_courtage.membres (email, nom, role)
+      select lower(u.email), 'Super admin', 'super_admin'
+      from lexpress.profils p join auth.users u on u.id = p.user_id
+      where p.role = 'admin' and u.email is not null
+    on conflict (email) do update set role = 'super_admin', actif = true;
+  end if;
+end $$;
+
 -- Recharge le cache de l'API pour qu'elle voie tout de suite le nouveau schéma
 notify pgrst, 'reload schema';
+
+-- Résultat attendu : une ligne par compte de l'équipe (super_admin, admin, gestionnaire)
+select email, nom, role from sda_courtage.membres order by role desc;

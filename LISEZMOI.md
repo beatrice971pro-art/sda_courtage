@@ -1,10 +1,22 @@
 # Site internet SDA Courtage — https://sda-courtage.fr
 
-Site statique (HTML / CSS / JavaScript) publié par **GitHub Pages** (branche `main`, domaine dans le fichier `CNAME`).
-Les contenus modifiables, les demandes et les comptes de l'équipe sont dans **Supabase** (projet « sites-clients »,
-schéma dédié `sda_courtage`, à déclarer dans Settings > Data API > Exposed schemas). Sans Supabase configuré, le site fonctionne seul avec `js/data.js`.
+Le site fonctionne comme ceux de Restaurant L'Express et de Women Business :
 
-**Mise en ligne et utilisation : voir `MODE-OPERATOIRE.pdf`.**
+| | Où | Coût |
+|---|---|---|
+| **Les pages du site** | GitHub Pages (dépôt `sda_courtage`, branche `main`) | gratuit |
+| **Les comptes et les données** (contenus, rendez-vous, demandes) | Supabase, projet **`sites-clients`** (le même que L'Express et Women Business), dans un espace à part nommé **`sda_courtage`** | gratuit |
+| **Le nom de domaine** | OVH, `sda-courtage.fr` | déjà payé |
+
+**Mise en ligne pas à pas et utilisation au quotidien : `MODE-OPERATOIRE.pdf`.** En résumé :
+1. Supabase → **SQL Editor** → coller tout `supabase.sql` → **Run** (rien à modifier : votre accès super admin est repris de L'Express).
+2. **Project Settings → Data API → Exposed schemas** : ajouter `sda_courtage` (garder `lexpress`, `womenbusiness`, `public`, `graphql_public`).
+3. **Authentication → URL Configuration → Redirect URLs** : `https://sda-courtage.fr/**` et `https://www.sda-courtage.fr/**`.
+4. **Authentication → Users → Add user** (Auto Confirm User) : Sabrina et Léolise.
+5. GitHub : dépôt public, **Settings → Pages** → branche `main`, dossier `/ (root)` ; domaine `sda-courtage.fr` ; DNS chez OVH.
+
+`js/config.js` est déjà rempli (même projet et même clé *anon public* que les autres sites). En dehors de `sda-courtage.fr`
+et `beatrice971pro-art.github.io`, le site tourne en mode démonstration avec `js/data.js`.
 
 ## Espace équipe (`admin.html`)
 | Rôle | Qui | Droits |
@@ -17,10 +29,10 @@ La **fiche « Découverte des besoins »** se remplit pendant le rendez-vous pui
 pour l'outil de gestion de l'agence : elle n'est pas archivée sur le site.
 
 ## Fichiers ajoutés
-- `js/config.js` : adresse du projet Supabase et clé publique (à renseigner).
+- `js/config.js` : connexion à Supabase (déjà remplie) et domaines où la vraie base est utilisée.
 - `js/cms.js` : lecture du contenu publié, enregistrement des demandes, créneaux déjà réservés.
 - `admin.html`, `js/admin.js`, `css/admin.css`, `js/vendor/supabase.js` (supabase-js 2.119.2).
-- `supabase/schema.sql` : tables, règles de sécurité (RLS), bucket d'images, comptes de l'équipe.
+- `supabase.sql` : l'espace `sda_courtage` (tables, règles de sécurité, bucket d'images, comptes de l'équipe). Relançable, rien n'est effacé.
 - `robots.txt`, `sitemap.xml`, `CNAME` (domaine GitHub Pages) et `.nojekyll` (publication des fichiers tels quels).
 
 ## Comment les demandes arrivent à l'agence

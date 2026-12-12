@@ -1,18 +1,17 @@
 /* ==========================================================
-   SDA COURTAGE — Connexion à Supabase (projet « Sites clients »)
-   À renseigner une seule fois (voir MODE-OPERATOIRE.pdf, étape 3) :
-   - url : bouton « Connect » ou Settings > Data API (https://<Project ID>.supabase.co)
-   - anonKey : Settings > API Keys > « Publishable key » (sb_publishable_…)
-     (l'ancienne clé « anon » eyJ… marche aussi, mais elle disparaît début 2027).
-   Cette clé est publique par conception : la sécurité est assurée
-   par les règles RLS du fichier supabase/schema.sql.
-   Tant que ces valeurs ne sont pas remplies, le site fonctionne seul
-   avec le contenu de js/data.js (sans espace équipe).
+   SDA COURTAGE — Connexion à Supabase
+   Projet « sites-clients » (le même que Restaurant L'Express et Women Business),
+   espace « sda_courtage » créé par supabase.sql. Voir LISEZMOI.md.
+   La clé « anon public » est faite pour être publique : la sécurité vient
+   des règles de supabase.sql.
+   NE JAMAIS mettre ici la clé « service_role » ni la clé « Secret ».
    ========================================================== */
-window.SDA_SUPABASE = {
-  url: "https://VOTRE-PROJET.supabase.co",
-  anonKey: "VOTRE_CLE_PUBLISHABLE",   // sb_publishable_…
-  schema: "sda_courtage",      // schéma dédié au site (Settings > Data API > Exposed schemas)
-  bucket: "sda-courtage",
-  siteUrl: "https://sda-courtage.fr"
+window.SDA_CONFIG = {
+  supabaseUrl: "https://oyrheihunysjkfgtisle.supabase.co",
+  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cmhlaWh1bnlzamtmZ3Rpc2xlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjgyMDYsImV4cCI6MjExMjYwNDIwNn0.Ep2RmxtHUTrb2zoauZB_YF_QFx5ARuJZycIbFJLWm3Q",
+  schema: "sda_courtage",   // l'espace de SDA Courtage dans le projet (ne pas changer)
+  bucket: "sda-courtage",   // les images téléversées depuis l'espace équipe
+  /* Adresses où le site utilise la vraie base. Ailleurs (aperçu, fichier ouvert
+     sur l'ordinateur), il reste en mode démonstration avec le contenu de js/data.js. */
+  domaines: ["sda-courtage.fr", "beatrice971pro-art.github.io"]
 };
