@@ -70,7 +70,8 @@
   SDA.offre = (id) => SDA.OFFRES.find((o) => o.id === id);
   SDA.param = (k) => new URLSearchParams(location.search).get(k);
   SDA.waLink = (txt) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
-  SDA.mailLink = (subj, body) => `mailto:${C.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  SDA.mailTo = () => [C.email, C.email2].filter(Boolean).join(",");
+  SDA.mailLink = (subj, body) => `mailto:${SDA.mailTo()}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   SDA.fmtDate = (iso) => { try { return new Date(iso + (iso.length === 10 ? "T12:00:00" : "")).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return iso; } };
 
   /* ---------- Horaires en direct (heure de Guadeloupe) ---------- */
@@ -168,7 +169,7 @@
     </div>
     <div><h4>Particuliers</h4>${SDA.OFFRES.filter((o) => o.cat === "part").slice(0, 6).map((o) => `<a href="offre.html?id=${o.id}">${o.nom}</a>`).join("")}</div>
     <div><h4>Professionnels</h4>${SDA.OFFRES.filter((o) => o.cat === "pro").map((o) => `<a href="offre.html?id=${o.id}">${o.nom}</a>`).join("")}<h4 style="margin-top:20px">En ligne</h4><a href="devis.html">Demander un devis</a><a href="assurances.html">Souscrire en ligne</a><a href="agence.html#rdv">Prendre rendez-vous</a></div>
-    <div><h4>Contact</h4><span style="display:block;padding:4px 0">${C.adresse.join("<br>")}</span><a href="tel:${C.telFixeIntl}">${C.telFixe}</a><a href="tel:${C.telMobileIntl}">${C.telMobile}</a><a href="mailto:${C.email}">${C.email}</a></div>
+    <div><h4>Contact</h4><span style="display:block;padding:4px 0">${C.adresse.join("<br>")}</span><a href="tel:${C.telFixeIntl}">${C.telFixe}</a><a href="tel:${C.telMobileIntl}">${C.telMobile}</a>${[C.email, C.email2].filter(Boolean).map((e) => `<a href="mailto:${e}">${e}</a>`).join("")}</div>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} ${C.nom} · ${C.forme || ""} · ${C.rcs || "SIREN " + C.siren} · Intermédiaire en assurances immatriculé à l'ORIAS n° ${C.orias} (www.orias.fr)</span>
   <span class="row" style="gap:16px"><a href="mentions.html" style="display:inline">Mentions légales &amp; confidentialité</a><a href="admin.html" style="display:inline" rel="nofollow">Espace équipe</a></span></div>

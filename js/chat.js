@@ -83,7 +83,7 @@
       chips: ["Horaires de l'agence", "Demander une attestation"]
     };
     if (intent === "attestation") return {
-      html: `Pour une attestation d'assurance, envoyez-nous votre nom et votre n° de contrat : nous vous la transmettons rapidement.<div class="cb-acts">${link(waTxt("Bonjour SDA Courtage, je souhaite recevoir une attestation d'assurance. Nom : … N° de contrat : …"), "Demander sur WhatsApp", "pri wa")}${link(`mailto:${C.email}?subject=${encodeURIComponent("Demande d'attestation")}`, "Par e-mail")}</div>`
+      html: `Pour une attestation d'assurance, envoyez-nous votre nom et votre n° de contrat : nous vous la transmettons rapidement.<div class="cb-acts">${link(waTxt("Bonjour SDA Courtage, je souhaite recevoir une attestation d'assurance. Nom : … N° de contrat : …"), "Demander sur WhatsApp", "pri wa")}${link(`mailto:${SDA.mailTo ? SDA.mailTo() : C.email}?subject=${encodeURIComponent("Demande d'attestation")}`, "Par e-mail")}</div>`
     };
     if (intent === "horaires") return {
       html: `<b>${h.label}</b> · ${esc(h.sub)}<ul>${h.rows.map((r) => `<li${r.today ? ' class="cb-today"' : ""}>${r.day} : ${r.txt}</li>`).join("")}</ul>`,
@@ -97,7 +97,7 @@
       html: `Avec plaisir ! Choisissez un créneau à l'agence, par téléphone ou en visio : nous vous confirmons le rendez-vous.<div class="cb-acts">${link("agence.html#rdv", "Choisir un créneau", "pri")}</div>`
     };
     if (intent === "humain" || intent === "contact") return {
-      html: `Un conseiller vous répond :<ul><li>WhatsApp / mobile : <b>${C.telMobile}</b></li><li>Fixe agence : <b>${C.telFixe}</b></li><li>E-mail : <b>${C.email}</b></li></ul><span class="cb-sub">${h.open ? "L'agence est ouverte en ce moment." : "L'agence est fermée : laissez un message, nous répondons dès la réouverture (" + esc(h.sub.replace("Réouverture ", "")) + ")."}</span>
+      html: `Un conseiller vous répond :<ul><li>WhatsApp / mobile : <b>${C.telMobile}</b></li><li>Fixe agence : <b>${C.telFixe}</b></li><li>E-mail : <b>${[C.email, C.email2].filter(Boolean).join("</b> ou <b>")}</b></li></ul><span class="cb-sub">${h.open ? "L'agence est ouverte en ce moment." : "L'agence est fermée : laissez un message, nous répondons dès la réouverture (" + esc(h.sub.replace("Réouverture ", "")) + ")."}</span>
         <div class="cb-acts">${link(waTxt(handoff()), "Continuer sur WhatsApp", "pri wa")}${link(`tel:${C.telMobileIntl}`, "Appeler")}</div>`
     };
     if (intent === "prix") return {
