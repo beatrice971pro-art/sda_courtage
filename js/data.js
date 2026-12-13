@@ -11,7 +11,7 @@ SDA.CONFIG = {
   telFixe: "05 90 85 48 89", telFixeIntl: "+590590854889",
   telMobile: "06 90 13 70 00", telMobileIntl: "+590690137000",
   whatsapp: "590690137000",
-  email: "sdacourtage@gmail.com",
+  email: "contact@sda-courtage.fr",
   adresse: ["Lot 31, Centre commercial", "Shopping Center Le Raizet", "97139 Les Abymes, Guadeloupe"],
   orias: "25000790",
   siren: "938 786 514",
@@ -217,5 +217,5 @@ SDA.FAQ = [
   { q: "Je suis malussé ou résilié, pouvez-vous m'assurer ?", r: "Oui, nous étudions ces dossiers. Malus, résiliation pour non-paiement, refus ailleurs : nous recherchons une assurance adaptée à votre profil, avec une étude rapide et personnalisée." },
   { q: "L'assurance décennale est-elle obligatoire ?", r: "Oui, elle est obligatoire pour les professionnels du bâtiment. Elle couvre pendant 10 ans les dommages qui compromettent la solidité de l'ouvrage ou le rendent impropre à sa destination." },
   { q: "Comment suivre ma demande ?", r: "À chaque demande, un numéro de dossier vous est attribué. Rappelez-le lorsque vous nous contactez par téléphone ou WhatsApp au 06 90 13 70 00 : nous retrouvons votre dossier immédiatement." },
-  { q: "Comment vous joindre en dehors des horaires ?", r: "Écrivez-nous par WhatsApp au 06 90 13 70 00 ou par e-mail à sdacourtage@gmail.com : votre demande sera traitée dès la réouverture de l'agence." }
+  { q: "Comment vous joindre en dehors des horaires ?", r: "Écrivez-nous par WhatsApp au 06 90 13 70 00 ou par e-mail à contact@sda-courtage.fr : votre demande sera traitée dès la réouverture de l'agence." }
 ];
