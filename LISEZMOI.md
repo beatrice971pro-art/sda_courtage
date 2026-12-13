@@ -38,7 +38,7 @@ pour l'outil de gestion de l'agence : elle n'est pas archivée sur le site.
 ## Comment les demandes arrivent à l'agence
 Quand un visiteur valide un formulaire (devis, souscription, rendez-vous, contact), la demande est enregistrée dans
 l'espace équipe (rubriques Rendez-vous et Demandes). En plus, deux boutons s'affichent, **Envoyer par WhatsApp** et **Envoyer par e-mail**. Son application s'ouvre avec le message
-déjà rédigé, adressé au 06 90 13 70 00 ou à contact@sda-courtage.fr, avec un numéro de dossier. Il n'a plus qu'à appuyer sur Envoyer.
+déjà rédigé, adressé au 06 90 13 70 00 ou à contact@sda-courtage.fr (avec sdacourtage@gmail.com en copie, le temps de la transition), avec un numéro de dossier. Il n'a plus qu'à appuyer sur Envoyer.
 
 Les pièces justificatives ne passent pas par le site : le client les envoie en photo dans la même conversation WhatsApp,
 les joint à son e-mail, ou les dépose à l'agence. La souscription lui indique lesquelles il a déjà et lesquelles restent à fournir.

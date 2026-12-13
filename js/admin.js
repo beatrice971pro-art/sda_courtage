@@ -530,7 +530,7 @@
   const hm = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
   const parseH = (t) => { const out = []; const re = /(\d{1,2})\s*[h:]\s*(\d{2})?\s*[-–à]+\s*(\d{1,2})\s*[h:]\s*(\d{2})?/gi; let m; while ((m = re.exec(t))) out.push([+m[1] * 60 + +(m[2] || 0), +m[3] * 60 + +(m[4] || 0)]); return out; };
   const CFG_FIELDS = [["nom", "Nom commercial", "text"], ["slogan", "Slogan", "text"], ["telFixe", "Téléphone fixe (affiché)", "text"], ["telFixeIntl", "Téléphone fixe (format +590…)", "text"], ["telMobile", "Mobile (affiché)", "text"], ["telMobileIntl", "Mobile (format +590…)", "text"],
-    ["whatsapp", "Numéro WhatsApp qui reçoit les demandes (590…)", "text"], ["email", "E-mail qui reçoit les demandes", "text"], ["adresse", "Adresse (une ligne par ligne)", "lines", { full: true }], ["orias", "N° ORIAS", "text"], ["siren", "SIREN", "text"], ["rcs", "RCS", "text"], ["forme", "Forme juridique et capital", "text", { full: true }]];
+    ["whatsapp", "Numéro WhatsApp qui reçoit les demandes (590…)", "text"], ["email", "E-mail qui reçoit les demandes", "text"], ["email2", "Deuxième e-mail affiché et en copie des demandes (ancienne adresse ; vide = retiré)", "text"], ["adresse", "Adresse (une ligne par ligne)", "lines", { full: true }], ["orias", "N° ORIAS", "text"], ["siren", "SIREN", "text"], ["rcs", "RCS", "text"], ["forme", "Forme juridique et capital", "text", { full: true }]];
   function viewAgence() {
     const cfg = val("config"), h = val("horaires") || {};
     const v = $("#view");

@@ -243,11 +243,12 @@ do $$ begin
 end $$;
 
 -- Adresse de contact : contact@sda-courtage.fr remplace sdacourtage@gmail.com
--- dans le contenu déjà publié depuis l'espace équipe (coordonnées, FAQ…).
+-- comme adresse principale dans les coordonnées déjà publiées depuis l'espace équipe.
+-- L'ancienne reste affichée en second (champ email2, réglable dans l'espace équipe).
 -- Les identifiants de connexion (table membres) ne changent pas.
 update sda_courtage.contenu
-  set valeur = regexp_replace(valeur::text, '(^|[^.A-Za-z0-9_-])sdacourtage@gmail\.com', '\1contact@sda-courtage.fr', 'g')::jsonb
-  where valeur::text ~ '(^|[^.A-Za-z0-9_-])sdacourtage@gmail\.com';
+  set valeur = jsonb_set(valeur, '{email}', '"contact@sda-courtage.fr"')
+  where cle = 'config' and valeur->>'email' = 'sdacourtage@gmail.com';
 
 -- Recharge le cache de l'API pour qu'elle voie tout de suite le nouveau schéma
 notify pgrst, 'reload schema';
