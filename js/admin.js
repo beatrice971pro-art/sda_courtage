@@ -78,6 +78,7 @@
 
   /* ---------------- Connexion ---------------- */
   const msg = (t) => ($("#l-msg").textContent = t);
+  $("#l-show").onchange = (e) => ($("#l-pass").type = e.target.checked ? "text" : "password");
   $("#login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = $("#l-email").value.trim().toLowerCase(), password = $("#l-pass").value;
