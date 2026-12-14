@@ -15,10 +15,6 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
 const SCHEMA = "sda_courtage";
-const AUTRES_SITES = [
-  { schema: "lexpress", table: "profils" },
-  { schema: "womenbusiness", table: "membres" },
-];
 const RANG: Record<string, number> = { gestionnaire: 1, admin: 2, super_admin: 3 };
 
 const env = (k: string) => Deno.env.get(k) ?? "";
@@ -59,14 +55,13 @@ async function utilisateur(email: string): Promise<any | null> {
   return null;
 }
 
-/* la personne a-t-elle accès à un autre site du projet ? (en cas de doute : oui) */
+/* la personne a-t-elle accès à un autre site du projet ? (fonction SQL de supabase.sql) */
 async function autreSite(id: string): Promise<boolean> {
-  for (const s of AUTRES_SITES) {
-    try {
-      if ((await api(`/rest/v1/${s.table}?user_id=eq.${id}&select=user_id`, {}, s.schema))?.[0]) return true;
-    } catch (_) { return true; }
+  try {
+    return (await api(`/rest/v1/rpc/acces_autre_site`, { method: "POST", body: JSON.stringify({ uid: id }) })) === true;
+  } catch (_) {
+    throw new Error("Vérification impossible : relancez supabase.sql dans Supabase (SQL Editor → Run), puis réessayez");
   }
-  return false;
 }
 
 Deno.serve(async (req) => {
