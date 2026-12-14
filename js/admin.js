@@ -141,59 +141,118 @@
     }
     me = data;
     await loadContenu();
-    $("#me-line").innerHTML = `${esc(me.nom || me.email)}<br>${ROLE_LABEL[me.role]}`;
+    $("#me-line").innerHTML = `<b>${esc(me.nom || me.email)}</b><small>${ROLE_LABEL[me.role]}</small>`;
+    $("#me-initials").textContent = (me.nom || me.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join("");
     buildNav(); show("app"); route();
   }
 
   /* ---------------- Navigation ---------------- */
   const SECTIONS = [
+    { id: "accueil", label: "Tableau de bord", min: "gestionnaire", render: viewAccueil },
     { id: "rdv", label: "Rendez-vous", min: "gestionnaire", render: viewRdv },
     { id: "demandes", label: "Demandes", min: "gestionnaire", render: viewDemandes },
     { id: "fiche", label: "Fiche découverte", min: "gestionnaire", render: viewFiche },
     { id: "jeu", label: "Jeu concours", min: "gestionnaire", render: viewJeu },
-    { group: "Publications" },
-    { id: "actus", label: "Actualités", min: "gestionnaire", render: () => viewList("actus") },
-    { id: "alertes", label: "Bandeaux d'alerte", min: "gestionnaire", render: () => viewList("alertes") },
-    { id: "campagnes", label: "Affiches / campagnes", min: "gestionnaire", render: () => viewList("campagnes") },
-    { id: "fermetures", label: "Fermetures exceptionnelles", min: "gestionnaire", render: () => viewList("fermetures") },
-    { group: "Contenu du site" },
-    { id: "agence", label: "Coordonnées & horaires", min: "admin", render: viewAgence },
-    { id: "offres", label: "Offres", min: "admin", render: () => viewList("offres") },
-    { id: "faq", label: "Questions fréquentes", min: "admin", render: () => viewList("faq") },
-    { id: "equipe", label: "Équipe & accès", min: "admin", render: viewEquipe },
-    { group: "Super admin" },
-    { id: "avance", label: "Structure & sauvegardes", min: "super_admin", render: viewAvance },
-    { group: "" },
-    { id: "compte", label: "Mon compte", min: "gestionnaire", render: viewCompte }
+    { id: "actus", label: "Actualités", group: "Publications", min: "gestionnaire", render: () => viewList("actus") },
+    { id: "alertes", label: "Bandeaux d'alerte", group: "Publications", min: "gestionnaire", render: () => viewList("alertes") },
+    { id: "campagnes", label: "Affiches / campagnes", group: "Publications", min: "gestionnaire", render: () => viewList("campagnes") },
+    { id: "fermetures", label: "Fermetures exceptionnelles", group: "Publications", min: "gestionnaire", render: () => viewList("fermetures") },
+    { id: "agence", label: "Coordonnées & horaires", group: "Contenu du site", min: "admin", render: viewAgence },
+    { id: "offres", label: "Offres", group: "Contenu du site", min: "admin", render: () => viewList("offres") },
+    { id: "faq", label: "Questions fréquentes", group: "Contenu du site", min: "admin", render: () => viewList("faq") },
+    { id: "equipe", label: "Équipe & accès", group: "Administration", min: "admin", render: viewEquipe },
+    { id: "avance", label: "Structure & sauvegardes", group: "Administration", min: "super_admin", render: viewAvance },
+    { id: "compte", label: "Mon compte", hidden: true, min: "gestionnaire", render: viewCompte }
   ];
   function buildNav() {
-    const items = SECTIONS.filter((s) => !s.id || can(s.min));
-    const out = []; items.forEach((s, i) => {
-      if (s.group !== undefined) { const next = items[i + 1]; if (next && next.id && s.group) out.push(`<div class="side-group">${esc(s.group)}</div>`); return; }
-      out.push(`<button type="button" data-go="${s.id}">${esc(s.label)}${s.id === "rdv" ? ' <span class="badge" id="rdv-count" hidden></span>' : ""}</button>`);
+    const items = SECTIONS.filter((s) => can(s.min) && !s.hidden);
+    const btn = (s) => `<button type="button" data-go="${s.id}">${esc(s.label)}${s.id === "rdv" ? ' <span class="badge" id="rdv-count" hidden></span>' : ""}${s.id === "demandes" ? ' <span class="badge" id="dem-count" hidden></span>' : ""}</button>`;
+    const groups = [...new Set(items.filter((s) => s.group).map((s) => s.group))];
+    $("#side-nav").innerHTML = `<div class="adm-nav-in">${items.filter((s) => !s.group).map(btn).join("")}
+      ${groups.map((g) => `<div class="nav-group"><button type="button" class="nav-drop" aria-expanded="false">${esc(g)} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-menu"><span class="nav-menu-t">${esc(g)}</span>${items.filter((s) => s.group === g).map(btn).join("")}</div></div>`).join("")}</div>`;
+    const closeMenus = (except) => $$(".nav-group").forEach((n) => { if (n !== except) { n.classList.remove("open"); $(".nav-drop", n).setAttribute("aria-expanded", "false"); } });
+    $("#side-nav").addEventListener("click", (e) => {
+      const d = e.target.closest(".nav-drop");
+      if (d) { const g = d.parentElement; const o = !g.classList.contains("open"); closeMenus(g); g.classList.toggle("open", o); d.setAttribute("aria-expanded", o); return; }
+      const b = e.target.closest("[data-go]"); if (!b) return;
+      location.hash = b.dataset.go; closeMenus(); $(".adm-top").classList.remove("open"); $(".adm-burger").setAttribute("aria-expanded", "false");
     });
-    $("#side-nav").innerHTML = out.join("");
-    $("#side-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) { location.hash = b.dataset.go; $(".admin-side").classList.remove("open"); } });
-    $(".side-burger").onclick = () => $(".admin-side").classList.toggle("open");
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-group")) closeMenus(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
+    $(".adm-burger").onclick = () => { const o = $(".adm-top").classList.toggle("open"); $(".adm-burger").setAttribute("aria-expanded", o); };
     countToday();
   }
   async function countToday() {
     const { count } = await sb.from("demandes").select("id", { count: "exact", head: true }).eq("type", "rdv").eq("date_rdv", todayISO()).neq("statut", "annule");
     const b = $("#rdv-count"); if (b && count) { b.hidden = false; b.textContent = count; }
+    const n = await sb.from("demandes").select("id", { count: "exact", head: true }).eq("statut", "nouveau");
+    const d = $("#dem-count"); if (d && n.count) { d.hidden = false; d.textContent = n.count; }
   }
   let current = null;
   window.addEventListener("hashchange", () => { if (me) route(); });
   function route() {
-    const [id, arg] = (location.hash.slice(1) || "rdv").split("/");
+    const [id, arg] = (location.hash.slice(1) || "accueil").split("/");
     const sec = SECTIONS.find((s) => s.id === id && can(s.min)) || SECTIONS[0];
     if (current && current !== location.hash && dirty && !confirm("Des modifications ne sont pas enregistrées. Quitter cette page quand même ?")) { history.replaceState(null, "", current); return; }
     dirty = false; current = location.hash;
     $$("#side-nav [data-go]").forEach((b) => b.setAttribute("aria-current", b.dataset.go === sec.id));
+    $$("#side-nav .nav-group").forEach((g) => g.classList.toggle("active", !!$(`[data-go="${sec.id}"]`, g)));
     $("#view").innerHTML = '<p class="muted">Chargement…</p>';
     sec.render(arg);
     $("#view").focus({ preventScroll: true }); scrollTo(0, 0);
   }
   const head = (title, text, right = "") => `<div class="v-head"><div><h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div>${right}</div>`;
+
+  /* ---------------- Tableau de bord ---------------- */
+  async function viewAccueil() {
+    const v = $("#view"), today = todayISO();
+    const jour = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const since = new Date(Date.now() - 13 * 864e5); since.setHours(0, 0, 0, 0);
+    const [rdvQ, nouvQ, recQ, lastQ] = await Promise.all([
+      sb.from("demandes").select("id,date_rdv,heure_rdv,nom,telephone,offre,statut").eq("type", "rdv").gte("date_rdv", today).neq("statut", "annule").order("date_rdv").order("heure_rdv").limit(6),
+      sb.from("demandes").select("id", { count: "exact", head: true }).eq("statut", "nouveau"),
+      sb.from("demandes").select("created_at,type").gte("created_at", since.toISOString()).limit(2000),
+      sb.from("demandes").select("id,created_at,type,nom,offre,statut,ref").order("created_at", { ascending: false }).limit(6)
+    ]);
+    const rdvs = rdvQ.data || [], rec = recQ.data || [], last = lastQ.data || [];
+    const rdvToday = rdvs.filter((r) => r.date_rdv === today).length;
+    /* demandes par jour, 14 derniers jours */
+    const days = Array.from({ length: 14 }, (_, i) => jour(new Date(since.getTime() + i * 864e5)));
+    const perDay = Object.fromEntries(days.map((d) => [d, 0]));
+    rec.forEach((r) => { const d = new Date(r.created_at).toLocaleDateString("sv-SE", { timeZone: TZ }); if (d in perDay) perDay[d]++; });
+    const vals = days.map((d) => perDay[d]), max = Math.max(1, ...vals);
+    const week = vals.slice(7).reduce((a, b) => a + b, 0), prev = vals.slice(0, 7).reduce((a, b) => a + b, 0);
+    const delta = week - prev;
+    const now = Date.now();
+    const alertes = (val("alertes") || []).filter((a) => a.actif && (!a.debut || a.debut <= today) && (!a.fin || a.fin >= today));
+    const ferm = (val("fermetures") || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+    const short = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+    const h = new Date().getHours();
+    const prenom = (me.nom || "").split(" ")[0];
+    const tile = (n, label, sub, href, tone = "") => `<a class="kpi ${tone}" href="#${href}"><span class="kpi-l">${label}</span><span class="kpi-n">${n}</span><span class="kpi-s">${sub}</span></a>`;
+    v.innerHTML = `<div class="dash-head"><div><p class="dash-date">${esc(fmtDate(today))}</p><h1>${h < 18 ? "Bonjour" : "Bonsoir"}${prenom ? " " + esc(prenom) : ""}</h1></div>
+        <div class="row dash-actions"><a class="btn btn-red btn-sm" href="#rdv">+ Rendez-vous</a><a class="btn btn-line btn-sm" href="#fiche">Fiche découverte</a><a class="btn btn-line btn-sm" href="#actus">Publier une actualité</a></div></div>
+      <div class="kpis">
+        ${tile(rdvToday, "Rendez-vous aujourd'hui", rdvs.length > rdvToday ? `${rdvs.length - rdvToday} à venir ensuite` : "aucun autre prévu", "rdv", rdvToday ? "hot" : "")}
+        ${tile(nouvQ.count || 0, "Demandes à traiter", "statut « Nouveau »", "demandes", nouvQ.count ? "hot" : "")}
+        ${tile(week, "Demandes sur 7 jours", delta === 0 ? "comme la semaine précédente" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)} par rapport à la semaine précédente`, "demandes")}
+        ${tile(alertes.length, "Bandeaux affichés", alertes.length ? esc(alertes.map((a) => a.titre.replace(/\s*:$/, "")).join(" · ")) : "aucun en ce moment", "alertes")}
+      </div>
+      <div class="dash-grid">
+        <section class="dash-card dash-wide"><div class="dash-card-h"><h2>Demandes reçues</h2><span class="muted">14 derniers jours</span></div>
+          <div class="bars" role="img" aria-label="Demandes reçues par jour sur 14 jours : ${vals.reduce((a, b) => a + b, 0)} au total">
+            ${days.map((d, i) => `<div class="bar-col${d === today ? " is-today" : ""}" tabindex="0" title="${esc(short(d))} : ${vals[i]} demande${vals[i] > 1 ? "s" : ""}"><span class="bar-tip">${vals[i]}</span><span class="bar" style="height:${vals[i] ? Math.max(4, (vals[i] / max) * 100) : 0}%"></span><span class="bar-x">${new Date(d + "T12:00:00").getDate()}</span></div>`).join("")}
+          </div></section>
+        <section class="dash-card"><div class="dash-card-h"><h2>Prochains rendez-vous</h2><a href="#rdv">Tout voir →</a></div>
+          ${rdvs.length ? `<ul class="dash-list">${rdvs.map((r) => `<li><span class="dl-when"><b>${esc(r.heure_rdv || "")}</b><small>${r.date_rdv === today ? "aujourd'hui" : esc(short(r.date_rdv))}</small></span><span class="dl-main"><b>${esc(r.nom || "—")}</b><small>${esc(r.offre || "")}</small></span>${r.telephone ? `<a class="dl-act" href="tel:${esc(r.telephone)}" aria-label="Appeler ${esc(r.nom || "")}">Appeler</a>` : ""}</li>`).join("")}</ul>` : '<p class="dash-empty">Aucun rendez-vous à venir.</p>'}</section>
+        <section class="dash-card"><div class="dash-card-h"><h2>Dernières demandes</h2><a href="#demandes">Tout voir →</a></div>
+          ${last.length ? `<ul class="dash-list">${last.map((d) => `<li><span class="chip ${d.statut}">${STATUTS.find((s) => s[0] === d.statut)?.[1] || d.statut}</span><span class="dl-main"><b>${esc(d.nom || d.offre || d.ref)}</b><small>${TYPES[d.type] || d.type}${d.offre && d.nom ? " · " + esc(d.offre) : ""}</small></span><small class="muted">${esc(fmtDT(d.created_at))}</small></li>`).join("")}</ul>` : '<p class="dash-empty">Aucune demande pour l\'instant.</p>'}</section>
+        <section class="dash-card"><div class="dash-card-h"><h2>Sur le site en ce moment</h2></div>
+          <ul class="dash-list">${alertes.map((a) => `<li><span class="dot ${a.type}"></span><span class="dl-main"><b>${esc(a.titre)}</b><small>${esc(a.texte)}</small></span></li>`).join("") || '<li><span class="dl-main"><small>Aucun bandeau affiché.</small></span></li>'}
+          ${ferm.map((f) => `<li><span class="dot fermeture"></span><span class="dl-main"><b>Fermé le ${esc(short(f.date))}</b><small>${esc(f.motif || "")}</small></span></li>`).join("")}</ul></section>
+      </div>`;
+  }
 
   /* ---------------- Rendez-vous ---------------- */
   const STATUTS = [["nouveau", "Nouveau"], ["confirme", "Confirmé"], ["traite", "Honoré / traité"], ["annule", "Annulé"]];
