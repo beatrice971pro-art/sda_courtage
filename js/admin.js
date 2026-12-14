@@ -15,6 +15,34 @@
   const toast = (msg, err) => { const t = $("#toast"); t.textContent = msg; t.style.background = err ? "var(--red-dark)" : ""; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), err ? 6000 : 3000); };
   const intl = (tel) => { const d = String(tel || "").replace(/\D/g, ""); if (d.startsWith("590") || d.startsWith("596") || d.startsWith("594") || d.startsWith("262") || d.startsWith("33")) return d; return d.startsWith("0") ? (/^0(690|691|590)/.test(d) ? "590" + d.slice(1) : "33" + d.slice(1)) : d; };
   const RANG = { gestionnaire: 1, admin: 2, super_admin: 3 };
+  /* Règle des mots de passe (la même dans la fonction serveur sda-courtage-comptes) */
+  const PW_RULES = [[/^.{10,}$/s, "10 caractères minimum"], [/[A-Z]/, "une majuscule"], [/[a-z]/, "une minuscule"], [/[0-9]/, "un chiffre"]];
+  const PW_TEXTE = "10 caractères minimum, avec une majuscule, une minuscule et un chiffre";
+  const pwOk = (p) => PW_RULES.every(([re]) => re.test(p));
+  /* Affiche sous le champ la liste des critères (vert = respecté) et, si besoin, la concordance.
+     Renvoie une fonction qui dit si tout est bon. optional : un champ vide est accepté. */
+  function pwCheck(input, confirm, optional) {
+    const box = document.createElement("div"); box.className = "pw-box";
+    box.innerHTML = `<ul class="pw-rules" aria-live="polite">${PW_RULES.map(([, t]) => `<li>${t}</li>`).join("")}${confirm ? "<li data-same>les deux saisies sont identiques</li>" : ""}</ul>
+      <label class="check pw-show"><input type="checkbox"> Afficher le mot de passe</label>`;
+    (confirm || input).closest(".f").after(box);
+    const lis = box.querySelectorAll("li");
+    const upd = () => {
+      const v = input.value;
+      PW_RULES.forEach(([re], i) => lis[i].className = re.test(v) ? "ok" : v ? "ko" : "");
+      if (confirm) lis[PW_RULES.length].className = confirm.value ? (confirm.value === v ? "ok" : "ko") : "";
+      box.hidden = optional && !v;
+    };
+    input.addEventListener("input", upd); if (confirm) confirm.addEventListener("input", upd);
+    box.querySelector(".pw-show input").onchange = (e) => [input, confirm].forEach((x) => x && (x.type = e.target.checked ? "text" : "password"));
+    upd();
+    return () => {
+      const v = input.value;
+      if (optional && !v) return true;
+      if (!pwOk(v)) { upd(); box.hidden = false; return false; }
+      return !confirm || confirm.value === v;
+    };
+  }
   const ROLE_LABEL = { super_admin: "Super admin", admin: "Administratrice", gestionnaire: "Gestionnaire" };
 
   const show = (id) => ["boot", "login", "app"].forEach((x) => ($("#" + x).hidden = x !== id));
@@ -73,10 +101,11 @@
     location.href = `mailto:${dest.join(",")}?subject=${encodeURIComponent("Espace équipe : mot de passe oublié (" + email + ")")}&body=${encodeURIComponent(texte)}`;
     msg((ok ? "Demande enregistrée auprès de l'agence. " : "") + `Envoyez aussi l'e-mail qui vient de s'ouvrir (à ${dest.join(" et ")}). Un nouveau mot de passe vous sera donné ; vous pourrez le changer dans « Mon compte ».`);
   });
+  pwCheck($("#np1"), $("#np2"));
   $("#newpass-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const a = $("#np1").value, b = $("#np2").value;
-    if (a.length < 10) return ($("#np-msg").textContent = "10 caractères minimum.");
+    if (!pwOk(a)) return ($("#np-msg").textContent = "Mot de passe : " + PW_TEXTE + ".");
     if (a !== b) return ($("#np-msg").textContent = "Les deux mots de passe ne correspondent pas.");
     const { error } = await sb.auth.updateUser({ password: a });
     if (error) return ($("#np-msg").textContent = error.message);
@@ -581,26 +610,38 @@
         <div class="f"><label for="m-nom">Nom et prénom</label><input class="input" id="m-nom" required></div>
         <div class="f"><label for="m-email">E-mail</label><input class="input" type="email" id="m-email" required></div>
         <div class="f"><label for="m-role">Rôle</label><select class="input" id="m-role">${roles.filter((r) => RANG[r] < RANG[me.role]).map((r) => `<option value="${r}">${ROLE_LABEL[r]}</option>`).join("")}</select></div>
-        <div class="f"><label for="m-pw">Mot de passe provisoire</label><input class="input" id="m-pw" type="text" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></div>
+        <div class="f"><label for="m-pw">Mot de passe provisoire</label><input class="input" id="m-pw" type="text" autocomplete="new-password" placeholder="ex. Sda-Courtage2027"></div>
       </div><div class="form-nav"><span class="hint">Le compte est créé tout de suite : donnez le mot de passe provisoire à la personne (de vive voix), elle le change ensuite dans « Mon compte ». Si elle a déjà un identifiant sur un autre site du projet, elle garde son mot de passe habituel.</span><button class="btn btn-red btn-sm">Donner l'accès</button></div></form>
       <div class="note-box" style="margin-top:20px"><b>Rôles</b><br>• <b>Gestionnaire</b> : rendez-vous, demandes, fiche découverte, jeu concours, actualités, bandeaux, affiches, fermetures.<br>• <b>Administratrice</b> : tout cela + coordonnées, horaires, offres, FAQ et comptes gestionnaires.<br>• <b>Super admin</b> : tout, y compris la structure du site, les sauvegardes et les comptes administrateurs.</div>`;
+    const addOk = pwCheck($("#m-pw"), null, true);
+    $("#m-pw").closest(".f").nextElementSibling.querySelector(".pw-show").remove();
     $("#m-add").onsubmit = async (e) => {
       e.preventDefault(); const email = $("#m-email").value.trim().toLowerCase(), nom = $("#m-nom").value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("E-mail invalide.", true);
+      if (!addOk()) return toast("Mot de passe provisoire : " + PW_TEXTE + ".", true);
       const r = await comptes({ action: "create", email, nom, role: $("#m-role").value, password: $("#m-pw").value });
       if (r.error) return toast(r.error, true);
       toast(r.cree ? "Compte créé : donnez le mot de passe provisoire à la personne." : "Accès donné : la personne utilise son identifiant habituel."); viewEquipe();
     };
     v.onchange = async (e) => { const c = e.target.closest("[data-actif]"); if (!c) return; const { error } = await sb.from("membres").update({ actif: c.checked }).eq("email", c.closest("tr").dataset.e); toast(error ? error.message : c.checked ? "Accès réactivé." : "Accès suspendu.", !!error); };
-    v.addEventListener("click", async (e) => {
-      const b = e.target.closest("[data-pw]"); if (!b) return;
-      const em = b.closest("tr").dataset.e;
-      const pw = prompt(`Nouveau mot de passe pour ${em} (8 caractères minimum) :`); if (pw == null) return;
-      if (pw.length < 8) return toast("Mot de passe : 8 caractères minimum.", true);
-      const r = await comptes({ action: "password", email: em, password: pw });
-      toast(r.error || `Mot de passe changé. Donnez-le à la personne de vive voix ; elle pourra le modifier dans « Mon compte ».`, !!r.error);
-    });
-    v.onclick = async (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
+    const motDePasse = (b) => {
+      const tr = b.closest("tr"), em = tr.dataset.e;
+      const old = $("#pw-row"); if (old) { const same = old.previousElementSibling === tr; old.remove(); if (same) return; }
+      tr.insertAdjacentHTML("afterend", `<tr id="pw-row"><td colspan="5"><form class="pw-inline">
+        <div class="f"><label for="pw-new">Nouveau mot de passe pour <b>${esc(em)}</b></label><input class="input" id="pw-new" type="text" autocomplete="new-password"></div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-red btn-sm">Enregistrer</button><button type="button" class="btn btn-sm btn-line" data-cancel>Annuler</button></div></form></td></tr>`);
+      const row = $("#pw-row"), ok = pwCheck($("#pw-new", row));
+      $(".pw-show", row).remove(); $("#pw-new", row).focus();
+      $("[data-cancel]", row).onclick = () => row.remove();
+      $("form", row).onsubmit = async (ev) => {
+        ev.preventDefault();
+        if (!ok()) return toast("Mot de passe : " + PW_TEXTE + ".", true);
+        const r = await comptes({ action: "password", email: em, password: $("#pw-new", row).value });
+        toast(r.error || `Mot de passe changé. Donnez-le à la personne de vive voix ; elle pourra le modifier dans « Mon compte ».`, !!r.error);
+        if (!r.error) row.remove();
+      };
+    };
+    v.onclick = async (e) => { const p = e.target.closest("[data-pw]"); if (p) return motDePasse(p); const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
   }
 
   /* ---------------- Super admin : structure & sauvegardes ---------------- */
@@ -641,15 +682,16 @@
   function viewCompte() {
     $("#view").innerHTML = head("Mon compte", `${esc(me.email)} · ${ROLE_LABEL[me.role]}`) +
       `<form class="panel-sm" id="pw" style="max-width:520px"><h2 class="h3" style="font-size:22px">Changer mon mot de passe</h2>
-        <div class="f" style="margin-top:12px"><label for="pw1">Nouveau mot de passe (10 caractères minimum)</label><input class="input" type="password" id="pw1" autocomplete="new-password"></div>
+        <div class="f" style="margin-top:12px"><label for="pw1">Nouveau mot de passe</label><input class="input" type="password" id="pw1" autocomplete="new-password"></div>
         <div class="f" style="margin-top:12px"><label for="pw2">Confirmer</label><input class="input" type="password" id="pw2" autocomplete="new-password"></div>
         <div class="form-nav"><span></span><button class="btn btn-red btn-sm">Enregistrer</button></div></form>`;
+    const ok = pwCheck($("#pw1"), $("#pw2"));
     $("#pw").onsubmit = async (e) => {
       e.preventDefault(); const a = $("#pw1").value;
-      if (a.length < 10) return toast("10 caractères minimum.", true);
-      if (a !== $("#pw2").value) return toast("Les deux mots de passe ne correspondent pas.", true);
+      if (!pwOk(a)) return toast("Mot de passe : " + PW_TEXTE + ".", true);
+      if (!ok()) return toast("Les deux mots de passe ne correspondent pas.", true);
       const { error } = await sb.auth.updateUser({ password: a }); toast(error ? error.message : "Mot de passe modifié.", !!error);
-      if (!error) e.target.reset();
+      if (!error) viewCompte();
     };
   }
 
