@@ -54,16 +54,10 @@
     e.preventDefault();
     const email = $("#l-email").value.trim().toLowerCase(), password = $("#l-pass").value;
     if (!email) return msg("Indiquez votre e-mail.");
-    if (!password) return msg("Indiquez votre mot de passe, ou demandez un lien de connexion.");
+    if (!password) return msg("Indiquez votre mot de passe.");
     msg("Connexion…");
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) msg(error.message === "Invalid login credentials" ? "E-mail ou mot de passe incorrect." : error.message);
-  });
-  $("#l-link").addEventListener("click", async () => {
-    const email = $("#l-email").value.trim().toLowerCase(); if (!email) return msg("Indiquez votre e-mail.");
-    msg("Envoi…");
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
-    msg(error ? error.message : "Lien envoyé : ouvrez l'e-mail reçu sur cet appareil et cliquez sur le lien.");
   });
   /* Mot de passe oublié : pas d'e-mail automatique (l'expéditeur du projet est commun aux sites).
      La demande est envoyée à l'agence, qui donne un nouveau mot de passe (Équipe → Mot de passe). */

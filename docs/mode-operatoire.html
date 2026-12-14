@@ -278,7 +278,7 @@ Ensuite <b>Sitemaps</b> → taper l'adresse <b>complète</b> <code>https://sda-c
   <tr><td>admin.html affiche « fonctionne uniquement sur https://sda-courtage.fr/admin.html »</td><td>La page est ouverte ailleurs (fichier local, aperçu) : c'est le mode démonstration. Ouvrir l'adresse du site.</td></tr>
   <tr><td>Le site s'affiche mais les rendez-vous ne remontent pas / l'espace équipe affiche une erreur « schema must be one of… »</td><td>Ajouter <code>sda_courtage</code> dans Settings → Data API → Exposed schemas (étape S3).</td></tr>
   <tr><td>« Accès non autorisé » après connexion</td><td>L'e-mail n'est pas dans Équipe, ou il est suspendu. Vérifier l'orthographe (minuscules).</td></tr>
-  <tr><td>Le lien de connexion renvoie vers un autre site du projet</td><td>Ajouter <code>https://sda-courtage.fr/**</code> dans Authentication → URL Configuration → Redirect URLs (étape S4).</td></tr>
+  <tr><td>Après une connexion, on est renvoyé vers un autre site du projet</td><td>Ajouter <code>https://sda-courtage.fr/**</code> dans Authentication → URL Configuration → Redirect URLs (étape S4).</td></tr>
   <tr><td>Pas d'e-mail de connexion reçu</td><td>Regarder les spams ; sinon redonner un mot de passe depuis Authentication → Users (étape S6).</td></tr>
   <tr><td>« La fonction sda-courtage-comptes n'est pas encore installée »</td><td>Faire l'étape 4 (F1 à F3).</td></tr>
   <tr><td>« Enregistrement refusé » dans une rubrique</td><td>Le rôle ne permet pas cette modification (voir tableau §3).</td></tr>
