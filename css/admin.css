@@ -120,3 +120,4 @@
 .pw-rules li.ko{color:var(--red-dark)}.pw-rules li.ko::before{content:"✗"}
 .pw-show{margin-top:6px;font-size:13px}
 .pw-inline{padding:6px 0;max-width:460px}
+.pw-msg{margin:10px 0 0;font-size:14px;font-weight:600}.pw-msg.ok{color:var(--green)}.pw-msg.ko{color:var(--red-dark)}

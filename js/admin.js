@@ -630,16 +630,23 @@
       const old = $("#pw-row"); if (old) { const same = old.previousElementSibling === tr; old.remove(); if (same) return; }
       tr.insertAdjacentHTML("afterend", `<tr id="pw-row"><td colspan="5"><form class="pw-inline">
         <div class="f"><label for="pw-new">Nouveau mot de passe pour <b>${esc(em)}</b></label><input class="input" id="pw-new" type="text" autocomplete="new-password"></div>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-red btn-sm">Enregistrer</button><button type="button" class="btn btn-sm btn-line" data-cancel>Annuler</button></div></form></td></tr>`);
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-red btn-sm">Enregistrer</button><button type="button" class="btn btn-sm btn-line" data-cancel>Annuler</button></div>
+        <p class="pw-msg" role="status"></p></form></td></tr>`);
       const row = $("#pw-row"), ok = pwCheck($("#pw-new", row));
       $(".pw-show", row).remove(); $("#pw-new", row).focus();
       $("[data-cancel]", row).onclick = () => row.remove();
       $("form", row).onsubmit = async (ev) => {
         ev.preventDefault();
-        if (!ok()) return toast("Mot de passe : " + PW_TEXTE + ".", true);
+        const out = $(".pw-msg", row), btn = $("button", row);
+        const say = (t, err) => { out.textContent = t; out.className = "pw-msg " + (err ? "ko" : "ok"); };
+        if (!ok()) return say("Mot de passe : " + PW_TEXTE + ".", true);
+        btn.disabled = true; say("Enregistrement…");
         const r = await comptes({ action: "password", email: em, password: $("#pw-new", row).value });
-        toast(r.error || `Mot de passe changé. Donnez-le à la personne de vive voix ; elle pourra le modifier dans « Mon compte ».`, !!r.error);
-        if (!r.error) row.remove();
+        btn.disabled = false;
+        if (r.error) return say(r.error, true);
+        say("Mot de passe changé. Donnez-le à la personne de vive voix ; elle pourra le modifier dans « Mon compte ».");
+        toast("Mot de passe changé.");
+        setTimeout(() => row.remove(), 6000);
       };
     };
     v.onclick = async (e) => { const p = e.target.closest("[data-pw]"); if (p) return motDePasse(p); const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };

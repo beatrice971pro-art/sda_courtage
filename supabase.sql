@@ -242,6 +242,26 @@ do $$ begin
   end if;
 end $$;
 
+-- Comptes : la personne a-t-elle accès à un autre site du projet (L'Express, Women Business) ?
+-- Utilisée uniquement par la fonction serveur sda-courtage-comptes (service_role) :
+-- l'administratrice ne peut pas changer le mot de passe d'un compte partagé avec un autre site.
+create or replace function sda_courtage.acces_autre_site(uid uuid) returns boolean
+language plpgsql stable security definer set search_path = '' as $$
+declare r boolean := false;
+begin
+  if to_regclass('lexpress.profils') is not null then
+    execute 'select exists (select 1 from lexpress.profils where user_id = $1)' into r using uid;
+    if r then return true; end if;
+  end if;
+  if to_regclass('womenbusiness.membres') is not null then
+    execute 'select exists (select 1 from womenbusiness.membres where user_id = $1)' into r using uid;
+    if r then return true; end if;
+  end if;
+  return false;
+end $$;
+revoke all on function sda_courtage.acces_autre_site(uuid) from public, anon, authenticated;
+grant execute on function sda_courtage.acces_autre_site(uuid) to service_role;
+
 -- Adresse de contact : contact@sda-courtage.fr remplace sdacourtage@gmail.com
 -- comme adresse principale dans les coordonnées déjà publiées depuis l'espace équipe.
 -- L'ancienne reste affichée en second (champ email2, réglable dans l'espace équipe).
