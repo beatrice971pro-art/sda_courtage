@@ -1,5 +1,5 @@
 // SDA Courtage — comptes de l'espace équipe (admin.html).
-// Actions : create | password
+// Actions : create | password (chaque action est notée dans l'historique : table sda_courtage.journal)
 //
 // Le projet Supabase « sites-clients » est partagé entre plusieurs sites : les identifiants
 // (e-mail + mot de passe) sont communs, l'accès à SDA est donné par la table sda_courtage.membres.
@@ -64,6 +64,16 @@ async function autreSite(id: string): Promise<boolean> {
   }
 }
 
+/* historique : note l'action dans sda_courtage.journal (sans bloquer l'action si le journal n'existe pas encore) */
+async function noter(moi: any, action: string, cible: string, details: Record<string, unknown> = {}) {
+  try {
+    await api(`/rest/v1/journal`, {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ auteur: moi.email, auteur_nom: moi.nom, auteur_role: moi.role, action, cible, details }),
+    });
+  } catch (_) { /* journal absent : relancer supabase.sql */ }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "méthode" }, 405);
@@ -91,6 +101,7 @@ Deno.serve(async (req) => {
       if (moi.role !== "super_admin" && await autreSite(u.id))
         return json({ error: "Ce compte sert aussi sur un autre site : seul le super admin peut changer son mot de passe" }, 403);
       await api(`/auth/v1/admin/users/${u.id}`, { method: "PUT", body: JSON.stringify({ password }) });
+      await noter(moi, "motdepasse.change", email, { nom: cible.nom });
       return json({ ok: true });
     }
 
@@ -110,6 +121,7 @@ Deno.serve(async (req) => {
         method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
         body: JSON.stringify({ email, nom, role, actif: true }),
       });
+      await noter(moi, cree ? "compte.cree" : "acces.donne", email, { nom, role, ...(existant ? { avant: existant.role } : {}) });
       return json({ ok: true, cree });
     }
 
