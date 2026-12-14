@@ -31,8 +31,8 @@ const CORS = {
 const json = (d: unknown, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { ...CORS, "content-type": "application/json" } });
 const admin = { apikey: env("SUPABASE_SERVICE_ROLE_KEY"), Authorization: "Bearer " + env("SUPABASE_SERVICE_ROLE_KEY"), "content-type": "application/json" };
-const PW_TEXTE = "10 caractères minimum, avec une majuscule, une minuscule et un chiffre";
-const pwOk = (p: string) => p.length >= 10 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p);
+const PW_TEXTE = "12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial";
+const pwOk = (p: string) => p.length >= 12 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9\s]/.test(p);
 const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 200;
 
 async function api(path: string, init: RequestInit = {}, schema = SCHEMA) {
