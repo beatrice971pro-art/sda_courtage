@@ -74,6 +74,21 @@
     C[k] = { valeur: clone(v), modifie_le: new Date().toISOString(), modifie_par: me.email };
     dirty = false; toast(msg || "Enregistré : c'est en ligne sur le site."); return true;
   }
+  /* ---------------- Historique (table journal, voir supabase.sql section 9) ----------------
+     Les actions sur les rendez-vous, demandes, contenus et comptes sont notées par la base elle-même.
+     Ici, on note seulement ce qui ne passe pas par une table : connexions, mots de passe, sauvegardes… */
+  function appareil() {
+    const u = navigator.userAgent || "";
+    const ipad = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+    const sys = /iPhone/.test(u) ? "iPhone" : ipad ? "iPad" : /Android/.test(u) ? (/Mobile/.test(u) ? "Android (téléphone)" : "Android (tablette)") : /Windows/.test(u) ? "PC Windows" : /Macintosh/.test(u) ? "Mac" : /CrOS/.test(u) ? "Chromebook" : /Linux/.test(u) ? "Linux" : "Appareil inconnu";
+    const nav = /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "navigateur inconnu";
+    return `${sys} · ${nav}`;
+  }
+  const journal = (action, cible = null, details = {}) =>
+    sb.rpc("journaliser", { p_action: action, p_cible: cible, p_details: details, p_appareil: appareil() }).then(() => {}, () => {});
+  const JOURNAL_OUVERT = "sda_journal_ouvert";
+  let viaFormulaire = false;
+
   const stamp = (k) => (C[k] ? `Dernière modification : ${fmtDT(C[k].modifie_le)} par ${esc(C[k].modifie_par || "?")}` : "Contenu par défaut du site (jamais modifié ici).");
 
   /* ---------------- Connexion ---------------- */
@@ -85,6 +100,7 @@
     if (!email) return msg("Indiquez votre e-mail.");
     if (!password) return msg("Indiquez votre mot de passe.");
     msg("Connexion…");
+    viaFormulaire = true;
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) msg(error.message === "Invalid login credentials" ? "E-mail ou mot de passe incorrect." : error.message);
   });
@@ -110,10 +126,11 @@
     if (a !== b) return ($("#np-msg").textContent = "Les deux mots de passe ne correspondent pas.");
     const { error } = await sb.auth.updateUser({ password: a });
     if (error) return ($("#np-msg").textContent = error.message);
+    journal("motdepasse.perso", null, { via: "lien de réinitialisation" });
     $("#newpass-form").hidden = true; $("#login-form").hidden = false; toast("Mot de passe enregistré.");
     recovering = false; history.replaceState(null, "", location.pathname); start();
   });
-  $("#logout").addEventListener("click", async () => { if (dirty && !confirm("Des modifications ne sont pas enregistrées. Se déconnecter quand même ?")) return; dirty = false; await sb.auth.signOut(); location.hash = ""; location.reload(); });
+  $("#logout").addEventListener("click", async () => { if (dirty && !confirm("Des modifications ne sont pas enregistrées. Se déconnecter quand même ?")) return; dirty = false; await journal("deconnexion"); sessionStorage.removeItem(JOURNAL_OUVERT); await sb.auth.signOut(); location.hash = ""; location.reload(); });
 
   let recovering = /type=recovery/.test(location.hash + location.search), starting = false;
   sb.auth.onAuthStateChange((ev, session) => {
@@ -132,6 +149,7 @@
     const email = (session.user.email || "").toLowerCase();
     const { data, error } = await sb.from("membres").select("email,nom,role,actif").eq("email", email).maybeSingle();
     if (error || !data || !data.actif) {
+      if (!error) journal("acces.refuse", null, { suspendu: !!data });
       show("login");
       $("#login-form").innerHTML = `<img src="assets/img/logo.jpg" alt="" class="login-logo"><h1 class="h3">Accès non autorisé</h1>
         <p class="note-box">Le compte <b>${esc(email)}</b> n'a pas (ou plus) accès à l'espace équipe de SDA Courtage. Demandez à l'administratrice de vous ajouter dans « Équipe ».${error ? "<br><small>" + esc(error.message) + "</small>" : ""}</p>
@@ -140,6 +158,11 @@
       return;
     }
     me = data;
+    /* Une ligne par connexion (formulaire) ; si la session était déjà ouverte, une ligne « retour » par onglet */
+    if (viaFormulaire || sessionStorage.getItem(JOURNAL_OUVERT) !== me.email) {
+      journal(viaFormulaire ? "connexion" : "ouverture");
+      sessionStorage.setItem(JOURNAL_OUVERT, me.email); viaFormulaire = false;
+    }
     await loadContenu();
     $("#me-line").innerHTML = `<b>${esc(me.nom || me.email)}</b><small>${ROLE_LABEL[me.role]}</small>`;
     $("#me-initials").textContent = (me.nom || me.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join("");
@@ -161,6 +184,7 @@
     { id: "offres", label: "Offres", group: "Contenu du site", min: "admin", render: () => viewList("offres") },
     { id: "faq", label: "Questions fréquentes", group: "Contenu du site", min: "admin", render: () => viewList("faq") },
     { id: "equipe", label: "Équipe & accès", group: "Administration", min: "admin", render: viewEquipe },
+    { id: "historique", label: "Historique", group: "Administration", min: "admin", render: viewHistorique },
     { id: "avance", label: "Structure & sauvegardes", group: "Administration", min: "super_admin", render: viewAvance },
     { id: "compte", label: "Mon compte", hidden: true, min: "gestionnaire", render: viewCompte }
   ];
@@ -434,7 +458,7 @@
     $("#fi-mail").onclick = () => { const x = read(); location.href = `mailto:${encodeURIComponent(x.email)}?cc=${encodeURIComponent(val("config").email)}&subject=${encodeURIComponent("SDA Courtage — votre découverte des besoins")}&body=${encodeURIComponent("Bonjour,\n\nVoici le récapitulatif de notre rendez-vous.\n\n" + texte() + "\n\nBien cordialement,\nSDA Courtage")}`; };
     $("#fi-clear").onclick = () => { if (!confirm("Effacer la fiche et en commencer une nouvelle ?")) return; sessionStorage.removeItem(DRAFT); location.hash = "fiche"; if (!rdvId) viewFiche(); };
     if ($("#fi-done")) $("#fi-done").onclick = () => setStatut(rdv.id, "traite", { note_interne: [rdv.note_interne, "Fiche découverte remplie"].filter(Boolean).join(" · ") });
-    $("#fi-print").onclick = () => { buildPrint(read()); document.body.classList.add("printing"); setTimeout(() => { window.print(); }, 50); };
+    $("#fi-print").onclick = () => { journal("fiche.imprimee", rdv ? rdv.ref : null); buildPrint(read()); document.body.classList.add("printing"); setTimeout(() => { window.print(); }, 50); };
     window.onafterprint = () => document.body.classList.remove("printing");
   }
   function buildPrint(x) {
@@ -570,6 +594,7 @@
     const name = `publications/${Date.now()}-${file.name.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[^\w-]+/g, "-").slice(0, 40)}.jpg`;
     const { error } = await sb.storage.from(K.bucket || "sda-courtage").upload(name, blob, { contentType: "image/jpeg", upsert: false });
     if (error) throw error;
+    journal("image.televersee", name);
     return sb.storage.from(K.bucket || "sda-courtage").getPublicUrl(name).data.publicUrl;
   }
 
@@ -657,12 +682,17 @@
     } catch (e) { return { error: e.message }; }
   }
   async function viewEquipe() {
-    const { data, error } = await sb.from("membres").select("*").order("created_at");
+    const [{ data, error }, cnxQ] = await Promise.all([
+      sb.from("membres").select("*").order("created_at"),
+      sb.from("journal").select("auteur,cree_le").in("action", ["connexion", "ouverture"]).order("cree_le", { ascending: false }).limit(500)
+    ]);
+    const derniere = {}; (cnxQ.data || []).forEach((j) => { if (!derniere[j.auteur]) derniere[j.auteur] = j.cree_le; });
     const v = $("#view");
     const roles = can("super_admin") ? ["gestionnaire", "admin", "super_admin"] : ["gestionnaire"];
     v.innerHTML = head("Équipe & accès", can("super_admin") ? "Vous pouvez gérer tous les rôles." : "Vous pouvez ajouter, suspendre ou retirer les comptes gestionnaires.") +
-      `<div class="table-box"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Accès</th><th></th></tr></thead><tbody>
-      ${error ? `<tr><td colspan="5">${esc(error.message)}</td></tr>` : data.map((m) => { const editable = m.email !== me.email && (can("super_admin") || m.role === "gestionnaire"); return `<tr data-e="${esc(m.email)}"><td><b>${esc(m.nom || "")}</b></td><td>${esc(m.email)}</td><td>${ROLE_LABEL[m.role]}</td>
+      `<div class="table-box"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Dernière connexion</th><th>Accès</th><th></th></tr></thead><tbody>
+      ${error ? `<tr><td colspan="6">${esc(error.message)}</td></tr>` : data.map((m) => { const editable = m.email !== me.email && (can("super_admin") || m.role === "gestionnaire"); return `<tr data-e="${esc(m.email)}"><td><b>${esc(m.nom || "")}</b></td><td>${esc(m.email)}</td><td>${ROLE_LABEL[m.role]}</td>
+        <td>${derniere[m.email] ? `<a href="#historique" data-hist="${esc(m.email)}">${esc(fmtDT(derniere[m.email]))}</a>` : '<span class="muted">—</span>'}</td>
         <td>${editable ? `<label class="check"><input type="checkbox" data-actif ${m.actif ? "checked" : ""}> Actif</label>` : m.actif ? "Actif" : "Suspendu"}</td>
         <td style="white-space:nowrap">${editable ? `<button class="btn btn-sm btn-line" data-pw>Mot de passe</button> <button class="btn btn-sm" style="color:var(--red)" data-rm>Retirer</button>` : m.email === me.email ? "<small class='muted'>vous</small>" : ""}</td></tr>`; }).join("")}
       </tbody></table></div>
@@ -687,7 +717,7 @@
     const motDePasse = (b) => {
       const tr = b.closest("tr"), em = tr.dataset.e;
       const old = $("#pw-row"); if (old) { const same = old.previousElementSibling === tr; old.remove(); if (same) return; }
-      tr.insertAdjacentHTML("afterend", `<tr id="pw-row"><td colspan="5"><form class="pw-inline">
+      tr.insertAdjacentHTML("afterend", `<tr id="pw-row"><td colspan="6"><form class="pw-inline">
         <div class="f"><label for="pw-new">Nouveau mot de passe pour <b>${esc(em)}</b></label><input class="input" id="pw-new" type="text" autocomplete="new-password"></div>
         <div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-red btn-sm">Enregistrer</button><button type="button" class="btn btn-sm btn-line" data-cancel>Annuler</button></div>
         <p class="pw-msg" role="status"></p></form></td></tr>`);
@@ -708,7 +738,114 @@
         setTimeout(() => row.remove(), 6000);
       };
     };
-    v.onclick = async (e) => { const p = e.target.closest("[data-pw]"); if (p) return motDePasse(p); const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
+    v.onclick = async (e) => { const h = e.target.closest("[data-hist]"); if (h) { sessionStorage.setItem("sda_hist_f", JSON.stringify({ vue: "cnx", qui: h.dataset.hist, periode: "365", q: "" })); return; } const p = e.target.closest("[data-pw]"); if (p) return motDePasse(p); const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
+  }
+
+  /* ---------------- Historique des connexions et des actions ---------------- */
+  const CNX = ["connexion", "ouverture", "deconnexion", "acces.refuse"];
+  const BLOCS = { config: "Coordonnées", horaires: "Horaires", fermetures: "Fermetures exceptionnelles", alertes: "Bandeaux d'alerte", offres: "Offres", actus: "Actualités", campagnes: "Affiches / campagnes", faq: "Questions fréquentes", tirages: "Tirages au sort" };
+  const statutL = (s) => (STATUTS.find((x) => x[0] === s) || [s, s || "?"])[1];
+  /* Phrase lisible pour chaque ligne du journal : [titre, précision] */
+  function phrase(j) {
+    const d = j.details || {}, c = j.cible || "";
+    const qui = (x) => [d.nom, x].filter(Boolean).join(" · ");
+    const dossier = () => [c, d.nom, d.rdv ? "RDV du " + d.rdv : ""].filter(Boolean).join(" · ");
+    switch (j.action) {
+      case "connexion": return ["Connexion", [j.appareil, j.ip && "adresse " + j.ip].filter(Boolean).join(" · ")];
+      case "ouverture": return ["Retour sur l'espace équipe", ["session déjà ouverte", j.appareil, j.ip && "adresse " + j.ip].filter(Boolean).join(" · ")];
+      case "deconnexion": return ["Déconnexion", j.appareil || ""];
+      case "acces.refuse": return ["Accès refusé", (d.suspendu ? "compte suspendu" : "compte sans accès à SDA") + (j.appareil ? " · " + j.appareil : "")];
+      case "rdv.ajoute": return ["Rendez-vous ajouté", dossier()];
+      case "demande.ajoutee": return ["Demande ajoutée", dossier()];
+      case "demande.statut": return [`Statut changé : ${statutL(d.avant)} → ${statutL(d.apres)}`, dossier()];
+      case "demande.note": return ["Note interne modifiée", dossier()];
+      case "demande.supprimee": return ["Demande supprimée", dossier()];
+      case "contenu.modifie": {
+        const p = [];
+        if (d.ajoutes && d.ajoutes.length) p.push("ajouté : " + d.ajoutes.join(", "));
+        if (d.retires && d.retires.length) p.push("retiré : " + d.retires.join(", "));
+        if (!p.length && d.apres != null) p.push(`${d.apres} élément${d.apres > 1 ? "s" : ""}, contenu modifié`);
+        return [`Mise à jour : ${BLOCS[c] || c}`, p.join(" · ")];
+      }
+      case "contenu.supprime": return [`Bloc supprimé : ${BLOCS[c] || c}`, ""];
+      case "tirage": return ["Tirage au sort", `${c ? c + " · " : ""}gagnant : ${d.gagnant || "?"} (${d.ref || ""}) parmi ${d.participants || "?"} participant(s)`];
+      case "compte.cree": return ["Compte créé", `${qui(c)} · ${ROLE_LABEL[d.role] || d.role || ""}`];
+      case "acces.donne": return ["Accès donné", `${qui(c)} · ${ROLE_LABEL[d.role] || d.role || ""}${d.avant && d.avant !== d.role ? ` (avant : ${ROLE_LABEL[d.avant] || d.avant})` : ""}`];
+      case "compte.suspendu": return ["Accès suspendu", qui(c)];
+      case "compte.reactive": return ["Accès réactivé", qui(c)];
+      case "compte.role": return [`Rôle changé : ${ROLE_LABEL[d.avant] || d.avant} → ${ROLE_LABEL[d.apres] || d.apres}`, qui(c)];
+      case "compte.retire": return ["Accès retiré", qui(c)];
+      case "motdepasse.change": return ["Mot de passe changé pour une autre personne", qui(c)];
+      case "motdepasse.perso": return ["A changé son propre mot de passe", d.via || ""];
+      case "sauvegarde.export": return ["Sauvegarde exportée", c];
+      case "sauvegarde.import": return ["Sauvegarde importée", [c, (d.blocs || []).map((b) => BLOCS[b] || b).join(", ")].filter(Boolean).join(" · ")];
+      case "image.televersee": return ["Image téléversée", c.replace(/^publications\//, "")];
+      case "fiche.imprimee": return ["Fiche découverte imprimée / PDF", c];
+      default: return [j.action, c];
+    }
+  }
+  const famille = (a) => (CNX.includes(a) ? "cnx" : /^(demande|rdv)/.test(a) ? "dem" : /^(compte|acces|motdepasse)/.test(a) ? "cpt" : /^sauvegarde/.test(a) ? "sav" : "pub");
+  async function viewHistorique() {
+    const v = $("#view");
+    const st = Object.assign({ vue: "tout", qui: "", periode: "30", q: "" }, JSON.parse(sessionStorage.getItem("sda_hist_f") || "{}"));
+    const { data: membres } = await sb.from("membres").select("email,nom,role").order("nom");
+    const PERIODES = [["1", "Aujourd'hui"], ["7", "7 derniers jours"], ["30", "30 derniers jours"], ["365", "12 derniers mois"]];
+    v.innerHTML = head("Historique", "Qui s'est connecté, quand, et ce qui a été fait dans l'espace équipe : rendez-vous, demandes, publications, contenu du site, comptes, sauvegardes. Le journal est tenu automatiquement ; personne ne peut le modifier ni l'effacer. Il est conservé 12 mois.",
+      `<button class="btn btn-line btn-sm" id="h-csv">Exporter (tableur)</button>`) +
+      `<div class="seg" role="tablist" aria-label="Que voir ?">${[["tout", "Tout"], ["cnx", "Connexions"], ["act", "Actions"]].map(([k, l]) => `<button type="button" role="tab" data-vue="${k}" aria-selected="${st.vue === k}">${l}</button>`).join("")}</div>
+      <div class="filters-bar">
+        <select class="input" id="h-qui" aria-label="Personne"><option value="">Toute l'équipe</option>${(membres || []).map((m) => `<option value="${esc(m.email)}" ${st.qui === m.email ? "selected" : ""}>${esc(m.nom || m.email)}</option>`).join("")}</select>
+        <select class="input" id="h-per" aria-label="Période">${PERIODES.map(([k, l]) => `<option value="${k}" ${st.periode === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <input class="input" id="h-q" type="search" placeholder="N° de dossier, nom, bloc…" value="${esc(st.q)}" style="flex:1;min-width:200px" aria-label="Rechercher">
+      </div>
+      <div id="h-list"><p class="muted">Chargement…</p></div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn btn-line btn-sm" id="h-more" hidden>Afficher plus</button></div>`;
+    const PAGE = 100; let rows = [], page = 0;
+    const query = () => {
+      const f = st;
+      const depuis = new Date(); depuis.setHours(0, 0, 0, 0); depuis.setDate(depuis.getDate() - (+f.periode - 1));
+      let q = sb.from("journal").select("*").gte("cree_le", depuis.toISOString()).order("cree_le", { ascending: false }).order("id", { ascending: false });
+      if (f.vue === "cnx") q = q.in("action", CNX);
+      if (f.vue === "act") q = q.not("action", "in", `(${CNX.map((a) => `"${a}"`).join(",")})`);
+      if (f.qui) q = q.eq("auteur", f.qui);
+      if (f.q) { const s = f.q.replace(/[,()%*"\\]/g, " ").trim(); if (s) q = q.or(`cible.ilike.*${s}*,auteur_nom.ilike.*${s}*,details->>nom.ilike.*${s}*`); }
+      return q;
+    };
+    const render = () => {
+      const list = $("#h-list");
+      if (!rows.length) { list.innerHTML = `<div class="empty panel-sm">Rien sur cette période.</div>`; return; }
+      const jours = {}; rows.forEach((j) => { const d = new Date(j.cree_le).toLocaleDateString("sv-SE", { timeZone: TZ }); (jours[d] = jours[d] || []).push(j); });
+      list.innerHTML = Object.entries(jours).map(([d, js]) => `<section class="hist-day"><h2>${d === todayISO() ? "Aujourd'hui · " : ""}${esc(fmtDate(d))}</h2><ul class="hist">
+        ${js.map((j) => { const [t, p] = phrase(j), nom = j.auteur_nom || j.auteur || "?";
+          return `<li class="h-${famille(j.action)}"><span class="h-time">${new Date(j.cree_le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ })}</span>
+            <span class="h-who" title="${esc(j.auteur || "")}"><span class="adm-avatar">${esc(nom.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join(""))}</span><span><b>${esc(nom)}</b><small>${esc(ROLE_LABEL[j.auteur_role] || "")}</small></span></span>
+            <span class="h-what"><b>${esc(t)}</b>${p ? `<small>${esc(p)}</small>` : ""}</span></li>`; }).join("")}</ul></section>`).join("");
+    };
+    const load = async (more) => {
+      sessionStorage.setItem("sda_hist_f", JSON.stringify(st));
+      page = more ? page + 1 : 0; if (!more) rows = [];
+      const { data, error } = await query().range(page * PAGE, page * PAGE + PAGE - 1);
+      if (error) { $("#h-list").innerHTML = `<p class="note-box">Historique indisponible : ${esc(error.message)}<br><small>Si le message parle de « journal », il faut relancer supabase.sql dans Supabase (SQL Editor → Run).</small></p>`; $("#h-more").hidden = true; return; }
+      rows = rows.concat(data); render(); $("#h-more").hidden = data.length < PAGE;
+    };
+    $$("[data-vue]").forEach((b) => (b.onclick = () => { st.vue = b.dataset.vue; $$("[data-vue]").forEach((x) => x.setAttribute("aria-selected", x === b)); load(); }));
+    $("#h-qui").onchange = (e) => { st.qui = e.target.value; load(); };
+    $("#h-per").onchange = (e) => { st.periode = e.target.value; load(); };
+    let t; $("#h-q").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value.trim(); load(); }, 300); };
+    $("#h-more").onclick = () => load(true);
+    $("#h-csv").onclick = () => {
+      if (!rows.length) return toast("Rien à exporter.", true);
+      const cell = (x) => `"${String(x == null ? "" : x).replace(/"/g, '""')}"`;
+      const lignes = [["Date", "Heure", "Personne", "E-mail", "Rôle", "Action", "Précision", "Appareil", "Adresse IP"]].concat(rows.map((j) => {
+        const dt = new Date(j.cree_le), [t, p] = phrase(j);
+        return [dt.toLocaleDateString("fr-FR", { timeZone: TZ }), dt.toLocaleTimeString("fr-FR", { timeZone: TZ }), j.auteur_nom, j.auteur, ROLE_LABEL[j.auteur_role] || "", t, p, j.appareil, j.ip];
+      }));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + lignes.map((l) => l.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      a.download = `historique-sda-courtage-${todayISO()}.csv`; a.click();
+      toast(`${rows.length} ligne(s) exportée(s) (celles affichées à l'écran).`);
+    };
+    load();
   }
 
   /* ---------------- Super admin : structure & sauvegardes ---------------- */
@@ -734,11 +871,13 @@
       const all = Object.fromEntries(keys.map((k) => [k, val(k)]));
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: "sda-courtage.fr", date: new Date().toISOString(), contenu: all }, null, 2)], { type: "application/json" }));
       a.download = `sauvegarde-sda-courtage-${todayISO()}.json`; a.click();
+      journal("sauvegarde.export", a.download);
     };
     $("#x-imp").onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       try { const j = JSON.parse(await f.text()); const c = j.contenu || j; const ks = Object.keys(c).filter((k) => keys.includes(k));
         if (!ks.length || !confirm(`Importer et publier ${ks.length} bloc(s) : ${ks.join(", ")} ?`)) return;
+        journal("sauvegarde.import", f.name, { blocs: ks });
         for (const k of ks) await saveVal(k, c[k], `Bloc « ${k} » importé.`); load();
       } catch (err) { toast("Fichier illisible : " + err.message, true); }
     };
@@ -758,6 +897,7 @@
       if (!pwOk(a)) return toast("Mot de passe : " + PW_TEXTE + ".", true);
       if (!ok()) return toast("Les deux mots de passe ne correspondent pas.", true);
       const { error } = await sb.auth.updateUser({ password: a }); toast(error ? error.message : "Mot de passe modifié.", !!error);
+      if (!error) journal("motdepasse.perso");
       if (!error) viewCompte();
     };
   }

@@ -202,3 +202,33 @@
 .pw-show{margin-top:6px;font-size:13px}
 .pw-inline{padding:6px 0;max-width:460px}
 .pw-msg{margin:10px 0 0;font-size:14px;font-weight:600}.pw-msg.ok{color:var(--green)}.pw-msg.ko{color:var(--red-dark)}
+
+/* ---------- Historique des connexions et des actions ---------- */
+.seg{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg button{border:none;background:transparent;font-weight:800;font-size:14px;color:var(--text);padding:8px 18px;border-radius:999px;min-height:40px}
+.seg button[aria-selected="true"]{background:var(--red-soft);color:var(--red-dark)}
+.hist-day{margin-bottom:18px}
+.hist-day h2{font-family:var(--sans);font-size:14px;font-weight:800;color:var(--muted);margin:0 0 8px}
+.hist-day h2::first-letter{text-transform:uppercase}
+.hist{list-style:none;margin:0;padding:0 18px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.hist li{display:grid;grid-template-columns:56px 210px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);position:relative}
+.hist li:first-child{border-top:none}
+.h-time{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink)}
+.h-who{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.25}
+.h-who .adm-avatar{flex:none;width:32px;height:32px;font-size:12px}
+.h-who b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-who small{display:block;font-size:12px;color:var(--muted)}
+.h-what{display:flex;flex-direction:column;min-width:0;line-height:1.35;padding-left:14px;border-left:3px solid #E3EEFB}
+.h-what b{font-size:14.5px}
+.h-what small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.hist .h-cnx .h-what{border-left-color:#C9D7EA}
+.hist .h-dem .h-what{border-left-color:#F1C9CF}
+.hist .h-pub .h-what{border-left-color:#CFE6D7}
+.hist .h-cpt .h-what{border-left-color:#F3D9A4}
+.hist .h-sav .h-what{border-left-color:#D9D2CB}
+@media (max-width:720px){
+  .hist{padding:0 14px}
+  .hist li{grid-template-columns:48px minmax(0,1fr);gap:6px 10px}
+  .h-what{grid-column:2}
+  .seg{display:flex}.seg button{flex:1;padding:8px 10px}
+}

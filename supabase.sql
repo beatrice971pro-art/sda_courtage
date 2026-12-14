@@ -270,6 +270,179 @@ update sda_courtage.contenu
   set valeur = jsonb_set(valeur, '{email}', '"contact@sda-courtage.fr"')
   where cle = 'config' and valeur->>'email' = 'sdacourtage@gmail.com';
 
+-- 9. Historique des connexions et des actions (journal) -----------------
+--    Une ligne par connexion ou action importante : qui, quand, quoi.
+--    Écrit uniquement par la base (déclencheurs) et par des fonctions contrôlées :
+--    personne ne peut modifier ni effacer une ligne depuis le site.
+--    Lecture : administratrice et super admin (toutes les lignes, y compris celles du super admin).
+--    Conservation : 12 mois, purge automatique.
+create table if not exists sda_courtage.journal (
+  id          bigint generated always as identity primary key,
+  cree_le     timestamptz not null default now(),
+  auteur      text,                 -- e-mail de la personne
+  auteur_nom  text,
+  auteur_role text,
+  action      text not null,        -- ex. connexion, demande.statut, contenu.modifie…
+  cible       text,                 -- ex. n° de dossier, bloc de contenu, compte concerné
+  details     jsonb not null default '{}'::jsonb,
+  appareil    text,
+  ip          text
+);
+create index if not exists journal_date on sda_courtage.journal (cree_le desc);
+create index if not exists journal_auteur on sda_courtage.journal (auteur, cree_le desc);
+
+alter table sda_courtage.journal enable row level security;
+drop policy if exists journal_lire on sda_courtage.journal;
+create policy journal_lire on sda_courtage.journal for select to authenticated
+  using (sda_courtage.a_le_role('admin'));
+revoke all on sda_courtage.journal from anon, authenticated;
+grant select on sda_courtage.journal to authenticated;
+grant select, insert on sda_courtage.journal to service_role;
+
+-- Le journal ne se modifie pas et ne s'efface pas (sauf la purge des lignes de plus de 12 mois)
+create or replace function sda_courtage.journal_protege() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'DELETE' and current_setting('sda.purge_journal', true) = 'oui'
+     and old.cree_le < now() - interval '12 months' then
+    return old;
+  end if;
+  raise exception 'Le journal ne peut pas être modifié ni effacé';
+end $$;
+drop trigger if exists journal_protege on sda_courtage.journal;
+create trigger journal_protege before update or delete on sda_courtage.journal
+  for each row execute function sda_courtage.journal_protege();
+
+-- Écriture interne : l'auteur vient toujours de la connexion, jamais du navigateur
+create or replace function sda_courtage.journal_ecrire(p_action text, p_cible text, p_details jsonb default '{}'::jsonb, p_appareil text default null)
+returns void language plpgsql security definer set search_path = sda_courtage, public as $$
+declare
+  v_email text := lower(nullif(auth.jwt() ->> 'email', ''));
+  v_nom text; v_role text; v_ip text;
+begin
+  if v_email is null then return; end if;   -- visiteur du site ou fonction serveur : rien ici
+  select nom, role into v_nom, v_role from sda_courtage.membres where email = v_email;
+  if p_action in ('connexion', 'ouverture', 'acces.refuse') then
+    begin
+      v_ip := split_part(coalesce(current_setting('request.headers', true)::json ->> 'cf-connecting-ip',
+                                  current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1);
+    exception when others then v_ip := null; end;
+  end if;
+  insert into sda_courtage.journal (auteur, auteur_nom, auteur_role, action, cible, details, appareil, ip)
+  values (v_email, v_nom, v_role, left(p_action, 60), left(p_cible, 200), coalesce(p_details, '{}'::jsonb),
+          left(p_appareil, 120), nullif(trim(v_ip), ''));
+end $$;
+revoke all on function sda_courtage.journal_ecrire(text, text, jsonb, text) from public, anon, authenticated;
+
+-- Appelée par l'espace équipe : connexions et actions qui ne passent pas par une table
+create or replace function sda_courtage.journaliser(p_action text, p_cible text default null, p_details jsonb default '{}'::jsonb, p_appareil text default null)
+returns void language plpgsql security definer set search_path = sda_courtage, public as $$
+begin
+  if p_action not in ('connexion', 'ouverture', 'deconnexion', 'acces.refuse', 'motdepasse.perso',
+                      'sauvegarde.export', 'sauvegarde.import', 'image.televersee', 'fiche.imprimee') then
+    raise exception 'Action non prévue : %', p_action;
+  end if;
+  if p_action <> 'acces.refuse' and sda_courtage.mon_role() is null then
+    raise exception 'Réservé à l''équipe';
+  end if;
+  if pg_column_size(p_details) > 4000 then p_details := '{}'::jsonb; end if;
+  perform sda_courtage.journal_ecrire(p_action, p_cible, p_details, p_appareil);
+  -- purge automatique : lignes de plus de 12 mois
+  if p_action = 'connexion' then
+    perform set_config('sda.purge_journal', 'oui', true);
+    delete from sda_courtage.journal where cree_le < now() - interval '12 months';
+    perform set_config('sda.purge_journal', '', true);
+  end if;
+end $$;
+revoke all on function sda_courtage.journaliser(text, text, jsonb, text) from public, anon;
+grant execute on function sda_courtage.journaliser(text, text, jsonb, text) to authenticated;
+
+-- Rendez-vous et demandes : ajout par l'équipe, statut, note, suppression
+create or replace function sda_courtage.journal_demandes() returns trigger
+language plpgsql security definer set search_path = sda_courtage, public as $$
+declare d jsonb := '{}'::jsonb; r record;
+begin
+  if sda_courtage.mon_role() is null then return null; end if;  -- demande d'un visiteur : pas une action de l'équipe
+  if tg_op = 'DELETE' then r := old; else r := new; end if;
+  d := jsonb_build_object('type', r.type, 'nom', r.nom);
+  if r.type = 'rdv' then d := d || jsonb_build_object('rdv', concat_ws(' ', r.date_rdv, r.heure_rdv)); end if;
+  if tg_op = 'INSERT' then
+    perform sda_courtage.journal_ecrire(case when r.type = 'rdv' then 'rdv.ajoute' else 'demande.ajoutee' end, r.ref, d);
+  elsif tg_op = 'DELETE' then
+    perform sda_courtage.journal_ecrire('demande.supprimee', r.ref, d || jsonb_build_object('statut', old.statut));
+  else
+    if new.statut is distinct from old.statut then
+      perform sda_courtage.journal_ecrire('demande.statut', r.ref, d || jsonb_build_object('avant', old.statut, 'apres', new.statut));
+    end if;
+    if new.note_interne is distinct from old.note_interne then
+      perform sda_courtage.journal_ecrire('demande.note', r.ref, d);
+    end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists journal_demandes on sda_courtage.demandes;
+create trigger journal_demandes after insert or update or delete on sda_courtage.demandes
+  for each row execute function sda_courtage.journal_demandes();
+
+-- Contenu du site (actualités, bandeaux, affiches, fermetures, offres, FAQ, coordonnées, horaires, tirage)
+create or replace function sda_courtage.journal_contenu() returns trigger
+language plpgsql security definer set search_path = sda_courtage, public as $$
+declare
+  v_old jsonb := case when tg_op = 'INSERT' then null else old.valeur end;
+  v_new jsonb := case when tg_op = 'DELETE' then null else new.valeur end;
+  v_cle text := case when tg_op = 'DELETE' then old.cle else new.cle end;
+  a text[]; b text[]; d jsonb := '{}'::jsonb; g jsonb;
+begin
+  if tg_op = 'UPDATE' and v_old = v_new then return null; end if;
+  if v_cle = 'tirages' and jsonb_typeof(v_new) = 'array' and jsonb_array_length(v_new) > coalesce(jsonb_array_length(v_old), 0) then
+    g := v_new -> (jsonb_array_length(v_new) - 1);
+    perform sda_courtage.journal_ecrire('tirage', g ->> 'jeu',
+      jsonb_build_object('gagnant', g #>> '{gagnant,nom}', 'ref', g #>> '{gagnant,ref}', 'participants', g -> 'participants'));
+    return null;
+  end if;
+  if jsonb_typeof(v_new) = 'array' or jsonb_typeof(v_old) = 'array' then
+    select coalesce(array_agg(x), '{}') into a from (
+      select coalesce(e ->> 'titre', e ->> 'nom', e ->> 'q', nullif(concat_ws(' ', e ->> 'date', e ->> 'motif'), '')) x
+      from jsonb_array_elements(case when jsonb_typeof(v_old) = 'array' then v_old else '[]' end) e) s where x is not null;
+    select coalesce(array_agg(x), '{}') into b from (
+      select coalesce(e ->> 'titre', e ->> 'nom', e ->> 'q', nullif(concat_ws(' ', e ->> 'date', e ->> 'motif'), '')) x
+      from jsonb_array_elements(case when jsonb_typeof(v_new) = 'array' then v_new else '[]' end) e) s where x is not null;
+    d := jsonb_build_object(
+      'avant', case when jsonb_typeof(v_old) = 'array' then jsonb_array_length(v_old) else 0 end,
+      'apres', case when jsonb_typeof(v_new) = 'array' then jsonb_array_length(v_new) else 0 end,
+      'ajoutes', to_jsonb((select array_agg(x) from (select unnest(b) except select unnest(a) limit 5) t(x))),
+      'retires', to_jsonb((select array_agg(x) from (select unnest(a) except select unnest(b) limit 5) t(x))));
+  end if;
+  perform sda_courtage.journal_ecrire(case when tg_op = 'DELETE' then 'contenu.supprime' else 'contenu.modifie' end, v_cle, jsonb_strip_nulls(d));
+  return null;
+end $$;
+drop trigger if exists journal_contenu on sda_courtage.contenu;
+create trigger journal_contenu after insert or update or delete on sda_courtage.contenu
+  for each row execute function sda_courtage.journal_contenu();
+
+-- Comptes de l'équipe : suspension, réactivation, changement de rôle, retrait
+-- (les créations et les mots de passe sont notés par la fonction serveur sda-courtage-comptes)
+create or replace function sda_courtage.journal_membres() returns trigger
+language plpgsql security definer set search_path = sda_courtage, public as $$
+begin
+  if tg_op = 'DELETE' then
+    perform sda_courtage.journal_ecrire('compte.retire', old.email, jsonb_build_object('nom', old.nom, 'role', old.role));
+  elsif tg_op = 'INSERT' then
+    perform sda_courtage.journal_ecrire('acces.donne', new.email, jsonb_build_object('nom', new.nom, 'role', new.role));
+  else
+    if new.actif is distinct from old.actif then
+      perform sda_courtage.journal_ecrire(case when new.actif then 'compte.reactive' else 'compte.suspendu' end, new.email, jsonb_build_object('nom', new.nom));
+    end if;
+    if new.role is distinct from old.role then
+      perform sda_courtage.journal_ecrire('compte.role', new.email, jsonb_build_object('nom', new.nom, 'avant', old.role, 'apres', new.role));
+    end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists journal_membres on sda_courtage.membres;
+create trigger journal_membres after insert or update or delete on sda_courtage.membres
+  for each row execute function sda_courtage.journal_membres();
+
 -- Recharge le cache de l'API pour qu'elle voie tout de suite le nouveau schéma
 notify pgrst, 'reload schema';
 
