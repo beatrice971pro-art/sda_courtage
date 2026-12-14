@@ -31,6 +31,8 @@ const CORS = {
 const json = (d: unknown, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { ...CORS, "content-type": "application/json" } });
 const admin = { apikey: env("SUPABASE_SERVICE_ROLE_KEY"), Authorization: "Bearer " + env("SUPABASE_SERVICE_ROLE_KEY"), "content-type": "application/json" };
+const PW_TEXTE = "10 caractères minimum, avec une majuscule, une minuscule et un chiffre";
+const pwOk = (p: string) => p.length >= 10 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p);
 const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 200;
 
 async function api(path: string, init: RequestInit = {}, schema = SCHEMA) {
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
     if (email === String(me.email || "").toLowerCase()) return json({ error: "Pour votre propre mot de passe : rubrique « Mon compte »" }, 400);
 
     if (p.action === "password") {
-      if (password.length < 8) return json({ error: "Mot de passe : 8 caractères minimum" }, 400);
+      if (!pwOk(password)) return json({ error: "Mot de passe : " + PW_TEXTE }, 400);
       const cible = await membre(email);
       if (!cible) return json({ error: "Cette personne ne fait pas partie de l'équipe SDA" }, 404);
       if (RANG[cible.role] >= RANG[moi.role]) return json({ error: "Vous ne pouvez pas changer le mot de passe de ce compte" }, 403);
@@ -105,7 +107,7 @@ Deno.serve(async (req) => {
       if (existant && RANG[existant.role] >= RANG[moi.role]) return json({ error: "Vous ne pouvez pas modifier ce compte" }, 403);
       let u = await utilisateur(email), cree = false;
       if (!u) {
-        if (password.length < 8) return json({ error: "Mot de passe provisoire : 8 caractères minimum" }, 400);
+        if (!pwOk(password)) return json({ error: "Mot de passe provisoire : " + PW_TEXTE }, 400);
         u = await api(`/auth/v1/admin/users`, { method: "POST", body: JSON.stringify({ email, password, email_confirm: true }) });
         cree = true;
       }
