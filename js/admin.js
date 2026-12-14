@@ -16,8 +16,8 @@
   const intl = (tel) => { const d = String(tel || "").replace(/\D/g, ""); if (d.startsWith("590") || d.startsWith("596") || d.startsWith("594") || d.startsWith("262") || d.startsWith("33")) return d; return d.startsWith("0") ? (/^0(690|691|590)/.test(d) ? "590" + d.slice(1) : "33" + d.slice(1)) : d; };
   const RANG = { gestionnaire: 1, admin: 2, super_admin: 3 };
   /* Règle des mots de passe (la même dans la fonction serveur sda-courtage-comptes) */
-  const PW_RULES = [[/^.{10,}$/s, "10 caractères minimum"], [/[A-Z]/, "une majuscule"], [/[a-z]/, "une minuscule"], [/[0-9]/, "un chiffre"]];
-  const PW_TEXTE = "10 caractères minimum, avec une majuscule, une minuscule et un chiffre";
+  const PW_RULES = [[/^.{12,}$/s, "12 caractères minimum"], [/[A-Z]/, "une majuscule"], [/[a-z]/, "une minuscule"], [/[0-9]/, "un chiffre"], [/[^A-Za-z0-9\s]/, "un caractère spécial (ex. - ! ? @ # * .)"]];
+  const PW_TEXTE = "12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial";
   const pwOk = (p) => PW_RULES.every(([re]) => re.test(p));
   /* Affiche sous le champ la liste des critères (vert = respecté) et, si besoin, la concordance.
      Renvoie une fonction qui dit si tout est bon. optional : un champ vide est accepté. */
