@@ -552,6 +552,19 @@
   }
 
   /* ---------------- Équipe ---------------- */
+  /* Comptes : fonction serveur « sda-courtage-comptes » (voir supabase/functions) */
+  async function comptes(body) {
+    try {
+      const { data, error } = await sb.functions.invoke("sda-courtage-comptes", { body });
+      if (error) {
+        let msg = error.message;
+        const absente = "La fonction « sda-courtage-comptes » n'est pas encore installée (mode opératoire, étape F).";
+        try { const j = await error.context.json(); msg = (j && j.error) || (error.context.status === 404 ? absente : msg); } catch (_) { msg = absente; }
+        return { error: msg };
+      }
+      return data || {};
+    } catch (e) { return { error: e.message }; }
+  }
   async function viewEquipe() {
     const { data, error } = await sb.from("membres").select("*").order("created_at");
     const v = $("#view");
@@ -560,21 +573,31 @@
       `<div class="table-box"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Accès</th><th></th></tr></thead><tbody>
       ${error ? `<tr><td colspan="5">${esc(error.message)}</td></tr>` : data.map((m) => { const editable = m.email !== me.email && (can("super_admin") || m.role === "gestionnaire"); return `<tr data-e="${esc(m.email)}"><td><b>${esc(m.nom || "")}</b></td><td>${esc(m.email)}</td><td>${ROLE_LABEL[m.role]}</td>
         <td>${editable ? `<label class="check"><input type="checkbox" data-actif ${m.actif ? "checked" : ""}> Actif</label>` : m.actif ? "Actif" : "Suspendu"}</td>
-        <td>${editable ? `<button class="btn btn-sm" style="color:var(--red)" data-rm>Retirer</button>` : m.email === me.email ? "<small class='muted'>vous</small>" : ""}</td></tr>`; }).join("")}
+        <td style="white-space:nowrap">${editable ? `<button class="btn btn-sm btn-line" data-pw>Mot de passe</button> <button class="btn btn-sm" style="color:var(--red)" data-rm>Retirer</button>` : m.email === me.email ? "<small class='muted'>vous</small>" : ""}</td></tr>`; }).join("")}
       </tbody></table></div>
       <form class="panel-sm" id="m-add" style="margin-top:20px"><h2 class="h3" style="font-size:22px">Ajouter une personne</h2><div class="fgrid">
         <div class="f"><label for="m-nom">Nom et prénom</label><input class="input" id="m-nom" required></div>
         <div class="f"><label for="m-email">E-mail</label><input class="input" type="email" id="m-email" required></div>
-        <div class="f"><label for="m-role">Rôle</label><select class="input" id="m-role">${roles.map((r) => `<option value="${r}">${ROLE_LABEL[r]}</option>`).join("")}</select></div>
-      </div><div class="form-nav"><span class="hint">Ensuite, la personne ouvre sda-courtage.fr/admin.html, saisit son e-mail et clique « Recevoir un lien de connexion » (ou « Première connexion »), puis choisit son mot de passe dans « Mon compte ».</span><button class="btn btn-red btn-sm">Donner l'accès</button></div></form>
+        <div class="f"><label for="m-role">Rôle</label><select class="input" id="m-role">${roles.filter((r) => RANG[r] < RANG[me.role]).map((r) => `<option value="${r}">${ROLE_LABEL[r]}</option>`).join("")}</select></div>
+        <div class="f"><label for="m-pw">Mot de passe provisoire</label><input class="input" id="m-pw" type="text" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></div>
+      </div><div class="form-nav"><span class="hint">Le compte est créé tout de suite : donnez le mot de passe provisoire à la personne (de vive voix), elle le change ensuite dans « Mon compte ». Si elle a déjà un identifiant sur un autre site du projet, elle garde son mot de passe habituel.</span><button class="btn btn-red btn-sm">Donner l'accès</button></div></form>
       <div class="note-box" style="margin-top:20px"><b>Rôles</b><br>• <b>Gestionnaire</b> : rendez-vous, demandes, fiche découverte, jeu concours, actualités, bandeaux, affiches, fermetures.<br>• <b>Administratrice</b> : tout cela + coordonnées, horaires, offres, FAQ et comptes gestionnaires.<br>• <b>Super admin</b> : tout, y compris la structure du site, les sauvegardes et les comptes administrateurs.</div>`;
     $("#m-add").onsubmit = async (e) => {
       e.preventDefault(); const email = $("#m-email").value.trim().toLowerCase(), nom = $("#m-nom").value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("E-mail invalide.", true);
-      const { error } = await sb.from("membres").upsert({ email, nom, role: $("#m-role").value, actif: true });
-      if (error) toast(error.message, true); else { toast("Accès donné."); viewEquipe(); }
+      const r = await comptes({ action: "create", email, nom, role: $("#m-role").value, password: $("#m-pw").value });
+      if (r.error) return toast(r.error, true);
+      toast(r.cree ? "Compte créé : donnez le mot de passe provisoire à la personne." : "Accès donné : la personne utilise son identifiant habituel."); viewEquipe();
     };
     v.onchange = async (e) => { const c = e.target.closest("[data-actif]"); if (!c) return; const { error } = await sb.from("membres").update({ actif: c.checked }).eq("email", c.closest("tr").dataset.e); toast(error ? error.message : c.checked ? "Accès réactivé." : "Accès suspendu.", !!error); };
+    v.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-pw]"); if (!b) return;
+      const em = b.closest("tr").dataset.e;
+      const pw = prompt(`Nouveau mot de passe pour ${em} (8 caractères minimum) :`); if (pw == null) return;
+      if (pw.length < 8) return toast("Mot de passe : 8 caractères minimum.", true);
+      const r = await comptes({ action: "password", email: em, password: pw });
+      toast(r.error || `Mot de passe changé. Donnez-le à la personne de vive voix ; elle pourra le modifier dans « Mon compte ».`, !!r.error);
+    });
     v.onclick = async (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; const em = b.closest("tr").dataset.e; if (!confirm(`Retirer l'accès de ${em} ?`)) return; const { error } = await sb.from("membres").delete().eq("email", em); if (error) toast(error.message, true); else { toast("Accès retiré."); viewEquipe(); } };
   }
 
