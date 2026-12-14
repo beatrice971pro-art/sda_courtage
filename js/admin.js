@@ -65,11 +65,19 @@
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
     msg(error ? error.message : "Lien envoyé : ouvrez l'e-mail reçu sur cet appareil et cliquez sur le lien.");
   });
+  /* Mot de passe oublié : pas d'e-mail automatique (l'expéditeur du projet est commun aux sites).
+     La demande est envoyée à l'agence, qui donne un nouveau mot de passe (Équipe → Mot de passe). */
   $("#l-reset").addEventListener("click", async () => {
-    const email = $("#l-email").value.trim().toLowerCase(); if (!email) return msg("Indiquez votre e-mail.");
-    msg("Envoi…");
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect });
-    msg(error ? error.message : "E-mail envoyé : cliquez sur le lien pour choisir votre mot de passe.");
+    const email = $("#l-email").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg("Indiquez d'abord votre e-mail ci-dessus.");
+    const C = SDA.CONFIG || {};
+    const dest = [C.email || "contact@sda-courtage.fr", C.email2].filter(Boolean);
+    const ref = "MDP-" + Date.now().toString(36).toUpperCase().slice(-6);
+    const texte = `Bonjour,\n\nJe n'arrive plus à me connecter à l'espace équipe du site (sda-courtage.fr/admin.html).\nMerci de me donner un nouveau mot de passe.\n\nMon identifiant : ${email}\nDemande n° ${ref}`;
+    msg("Envoi de la demande…");
+    const ok = SDA.db ? await SDA.db.save({ ref, type: "contact", email, offre: "Espace équipe : mot de passe oublié", details: { message: texte } }) : false;
+    location.href = `mailto:${dest.join(",")}?subject=${encodeURIComponent("Espace équipe : mot de passe oublié (" + email + ")")}&body=${encodeURIComponent(texte)}`;
+    msg((ok ? "Demande enregistrée auprès de l'agence. " : "") + `Envoyez aussi l'e-mail qui vient de s'ouvrir (à ${dest.join(" et ")}). Un nouveau mot de passe vous sera donné ; vous pourrez le changer dans « Mon compte ».`);
   });
   $("#newpass-form").addEventListener("submit", async (e) => {
     e.preventDefault();

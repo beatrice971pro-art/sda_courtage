@@ -118,7 +118,7 @@ Votre propre identifiant existe déjà (celui de L'Express) : rien à créer.
 Ne pas toucher à <i>Sign In / Providers</i> (les inscriptions restent ouvertes pour Women Business ; un compte créé ailleurs n'a aucun accès à l'espace SDA).</p>
 
 <p><b>S6. Les e-mails.</b> Le réglage SMTP est commun à tout le projet : il est au nom de <b>Women Business</b>. <b>Ne pas le changer</b>, sinon les adhérentes de Women Business recevraient des e-mails au nom de SDA.
-SDA n'en a pas besoin : les comptes sont créés avec un mot de passe (S5). Seul un « mot de passe oublié » enverrait un e-mail, au modèle neutre commun aux sites ; si l'expéditeur gêne, vous pouvez aussi redonner un mot de passe vous-même dans <b>Authentication → Users</b>.</p>
+SDA n'en a pas besoin : les comptes sont créés avec un mot de passe (S5). Le bouton <b>« Mot de passe oublié ? »</b> de l'espace équipe n'envoie aucun e-mail automatique : il enregistre une demande (rubrique <b>Demandes</b>, « Espace équipe : mot de passe oublié ») et ouvre un e-mail prérempli adressé à <code>contact@sda-courtage.fr</code> et <code>sdacourtage@gmail.com</code>. L'administratrice (pour une gestionnaire) ou le super admin (pour l'administratrice) donne alors un nouveau mot de passe : <b>Équipe → Mot de passe</b> (étape 4).</p>
 
 <p><b>S7. <code>js/config.js</code></b> : rien à faire. L'adresse du projet et la clé <i>anon public</i> sont déjà remplies (les mêmes que pour L'Express et Women Business), avec l'espace <code>sda_courtage</code> et les domaines <code>sda-courtage.fr</code> et <code>beatrice971pro-art.github.io</code>.
 Ailleurs (fichier ouvert sur l'ordinateur, aperçu), le site fonctionne en <b>mode démonstration</b> avec <code>js/data.js</code> et n'écrit rien dans la base.
