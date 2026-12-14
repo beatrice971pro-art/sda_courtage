@@ -13,7 +13,8 @@ Le site fonctionne comme ceux de Restaurant L'Express et de Women Business :
 2. **Project Settings → Data API → Exposed schemas** : ajouter `sda_courtage` (garder `lexpress`, `womenbusiness`, `public`, `graphql_public`).
 3. **Authentication → URL Configuration → Redirect URLs** : `https://sda-courtage.fr/**` et `https://www.sda-courtage.fr/**`.
 4. **Authentication → Users → Add user** (Auto Confirm User) : Sabrina et Léolise.
-5. GitHub : dépôt public, **Settings → Pages** → branche `main`, dossier `/ (root)` ; domaine `sda-courtage.fr` ; DNS chez OVH.
+5. GitHub, dépôt `sda_courtage` : secrets `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_ID`, puis *Actions → Fonctions Supabase → Run workflow* (installe `sda-courtage-comptes` : création de comptes et mots de passe depuis l'espace équipe).
+6. GitHub : dépôt public, **Settings → Pages** → branche `main`, dossier `/ (root)` ; domaine `sda-courtage.fr` ; DNS chez OVH.
 
 `js/config.js` est déjà rempli (même projet et même clé *anon public* que les autres sites). En dehors de `sda-courtage.fr`
 et `beatrice971pro-art.github.io`, le site tourne en mode démonstration avec `js/data.js`.
@@ -31,6 +32,7 @@ pour l'outil de gestion de l'agence : elle n'est pas archivée sur le site.
 ## Fichiers ajoutés
 - `js/config.js` : connexion à Supabase (déjà remplie) et domaines où la vraie base est utilisée.
 - `js/cms.js` : lecture du contenu publié, enregistrement des demandes, créneaux déjà réservés.
+- `supabase/functions/sda-courtage-comptes` et `.github/workflows/supabase-fonctions.yml` : fonction serveur des comptes (comme `lexpress-comptes`).
 - `admin.html`, `js/admin.js`, `css/admin.css`, `js/vendor/supabase.js` (supabase-js 2.119.2).
 - `supabase.sql` : l'espace `sda_courtage` (tables, règles de sécurité, bucket d'images, comptes de l'équipe). Relançable, rien n'est effacé.
 - `robots.txt`, `sitemap.xml`, `CNAME` (domaine GitHub Pages) et `.nojekyll` (publication des fichiers tels quels).

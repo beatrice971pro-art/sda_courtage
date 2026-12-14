@@ -147,7 +147,26 @@ Cette clé est faite pour être publique. <b>Ne jamais</b> mettre la clé <i>ser
 Ensuite <b>Sitemaps</b> → taper l'adresse <b>complète</b> <code>https://sda-courtage.fr/sitemap.xml</code> (et non <code>sitemap.xml</code> seul, refusé pour une propriété « Domaine ») → <b>Envoyer</b>.</p>
 <p><b>D6. La boîte <code>contact@sda-courtage.fr</code></b> (adresse principale du site ; l'ancienne, sdacourtage@gmail.com, reste affichée et en copie des demandes le temps de la transition : Espace équipe → Coordonnées → « Deuxième e-mail », à vider pour la retirer) : OVH → <b>Web Cloud → Emails → sda-courtage.fr</b> → <b>Redirections → Ajouter une redirection</b> : de <code>contact@sda-courtage.fr</code> vers <code>sdacourtage@gmail.com</code> (Sabrina reçoit tout dans sa boîte habituelle). Autre solution : créer une vraie boîte <code>contact</code> si l'offre e-mail du domaine le permet. <b>Sans l'une des deux, les e-mails des clients sont perdus.</b></p>
 
-<h3>Étape 4 — Vérifications (10 minutes)</h3>
+<h3>Étape 4 — Gérer les mots de passe depuis l'espace équipe (10 minutes, une seule fois)</h3>
+<p>Comme pour L'Express (fonction <code>lexpress-comptes</code>), une petite fonction serveur, <code>sda-courtage-comptes</code>, permet de <b>créer un compte</b> et de <b>changer le mot de passe</b> d'une personne de l'équipe directement depuis <b>Espace équipe → Équipe</b>, sans passer par Supabase. Elle s'installe depuis GitHub :</p>
+<p><b>F1. Un jeton Supabase pour GitHub.</b> Supabase → photo de profil → <b>Account → Access Tokens → Generate new token</b> : nom <code>GitHub SDA</code>, expiration <b>7 days</b> (il ne sert qu'à l'installation). Le copier tout de suite (il ne s'affiche qu'une fois).</p>
+<p><b>F2. Les deux secrets dans GitHub.</b> Dépôt <code>sda_courtage</code> → <i>Settings → Secrets and variables → Actions → New repository secret</i>, deux fois (les secrets des autres dépôts ne sont pas partagés) :</p>
+<table>
+  <tr><th>Name (en MAJUSCULES)</th><th>Secret</th></tr>
+  <tr><td><code>SUPABASE_ACCESS_TOKEN</code></td><td>le jeton de F1</td></tr>
+  <tr><td><code>SUPABASE_PROJECT_ID</code></td><td><code>oyrheihunysjkfgtisle</code> (Supabase → <i>Project Settings → General → Project ID</i>)</td></tr>
+</table>
+<p><b>F3. Installer la fonction.</b> Onglet <b>Actions</b> → à gauche <b>Fonctions Supabase</b> → <b>Run workflow</b> → <i>Branch : main</i> → <b>Run workflow</b>. Coche verte = installé. Vérifier dans Supabase → <b>Edge Functions</b> : <code>sda-courtage-comptes</code> apparaît à côté de <code>lexpress-comptes</code>. Le jeton de F1 peut ensuite être supprimé.</p>
+<p><b>Ensuite :</b> Espace équipe → <b>Équipe</b> → bouton <b>Mot de passe</b> sur la ligne de la personne → saisir le nouveau mot de passe (8 caractères minimum) → le lui donner de vive voix ; elle le change ensuite dans <b>Mon compte</b>. Pour une nouvelle personne : formulaire <b>Ajouter une personne</b> avec un mot de passe provisoire.</p>
+<table>
+  <tr><th>Qui</th><th>Peut créer un compte / changer le mot de passe de…</th></tr>
+  <tr><td>Super admin (vous)</td><td>l'administratrice et les gestionnaires</td></tr>
+  <tr><td>Administratrice (Sabrina)</td><td>les gestionnaires</td></tr>
+  <tr><td>Gestionnaire (Léolise)</td><td>personne (seulement son propre mot de passe, dans « Mon compte »)</td></tr>
+</table>
+<p class="small">Les identifiants sont communs aux sites du projet. Par sécurité, l'administratrice ne peut pas changer le mot de passe d'une personne qui a aussi accès à L'Express ou à Women Business (seul le super admin le peut), et créer l'accès d'une personne qui a déjà un identifiant ne change pas son mot de passe.</p>
+
+<h3>Étape 5 — Vérifications (10 minutes)</h3>
 <ul>
   <li>☐ <b>V1.</b> <b>https://sda-courtage.fr</b> s'ouvre, et <code>www</code> y redirige.</li>
   <li>☐ <b>V2.</b> <b>https://sda-courtage.fr/admin.html</b> → se connecter avec <b>votre</b> identifiant habituel → toutes les rubriques, y compris « Structure &amp; sauvegardes ».</li>
@@ -231,7 +250,7 @@ Ensuite <b>Sitemaps</b> → taper l'adresse <b>complète</b> <code>https://sda-c
   <li><b>Coordonnées & horaires</b> : téléphones, numéro WhatsApp et e-mail qui reçoivent les demandes, adresse, ORIAS, RCS ; horaires au format <code>8h00-12h30, 13h30-16h30</code> (vide = fermé). Les créneaux de rendez-vous en découlent (tranches de 30 min).</li>
   <li><b>Offres</b> : nom, étiquette, textes, affiche, pièces à fournir (une par ligne), formules (<code>Nom * : garantie ; garantie</code>, l'étoile = « La plus choisie »), promotion.</li>
   <li><b>Questions fréquentes</b> : les 5 premières sont sur l'accueil.</li>
-  <li><b>Équipe & accès</b> : donner, suspendre ou retirer l'accès d'un gestionnaire. Une nouvelle personne a aussi besoin d'un identifiant : le super admin le crée dans Supabase (<b>Authentication → Users → Add user</b>, <i>Auto Confirm User</i>), comme à l'étape S5.</li>
+  <li><b>Équipe & accès</b> : donner, suspendre ou retirer l'accès d'un gestionnaire. Le compte est créé avec un mot de passe provisoire, et le bouton <b>Mot de passe</b> en donne un nouveau en cas d'oubli (étape 4).</li>
 </ul>
 <h3>Super admin</h3>
 <ul>
@@ -261,6 +280,7 @@ Ensuite <b>Sitemaps</b> → taper l'adresse <b>complète</b> <code>https://sda-c
   <tr><td>« Accès non autorisé » après connexion</td><td>L'e-mail n'est pas dans Équipe, ou il est suspendu. Vérifier l'orthographe (minuscules).</td></tr>
   <tr><td>Le lien de connexion renvoie vers un autre site du projet</td><td>Ajouter <code>https://sda-courtage.fr/**</code> dans Authentication → URL Configuration → Redirect URLs (étape S4).</td></tr>
   <tr><td>Pas d'e-mail de connexion reçu</td><td>Regarder les spams ; sinon redonner un mot de passe depuis Authentication → Users (étape S6).</td></tr>
+  <tr><td>« La fonction sda-courtage-comptes n'est pas encore installée »</td><td>Faire l'étape 4 (F1 à F3).</td></tr>
   <tr><td>« Enregistrement refusé » dans une rubrique</td><td>Le rôle ne permet pas cette modification (voir tableau §3).</td></tr>
   <tr><td>Une modification n'apparaît pas sur le site</td><td>Recharger la page ; vérifier les dates (bandeau, promotion) et la case « Affiché ».</td></tr>
   <tr><td>Erreur sur une page après une modification JSON</td><td>Structure & sauvegardes → bloc concerné → historique → charger la version précédente → enregistrer, ou « Remettre la valeur par défaut ».</td></tr>
