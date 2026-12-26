@@ -1,7 +1,7 @@
 /* ==========================================================
    SDA COURTAGE — Connexion à Supabase
    Projet « sites-clients » (le même que Restaurant L'Express et Women Business),
-   espace « sda_courtage » créé par supabase.sql. Voir LISEZMOI.md.
+   espace « sda_courtage » créé par supabase.sql (conservé hors du dépôt).
    La clé « anon public » est faite pour être publique : la sécurité vient
    des règles de supabase.sql.
    NE JAMAIS mettre ici la clé « service_role » ni la clé « Secret ».
