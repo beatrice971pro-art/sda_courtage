@@ -155,7 +155,7 @@ h1 em,h2 em{color:var(--red);font-weight:500}
 .formulas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .formula{border:1.5px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;background:#fff}
 .formula.best{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.1)}
-.formula h4{margin:0;font-size:18px}
+.formula h3{font-family:inherit;font-weight:700;line-height:inherit;margin:0;font-size:18px}
 .formula ul{margin:0;padding-left:18px;color:var(--text);font-size:14px;display:flex;flex-direction:column;gap:6px}
 .poster{border-radius:18px;overflow:hidden;box-shadow:0 20px 40px rgba(22,20,20,.18);cursor:zoom-in;border:none;padding:0;background:none;width:100%}
 .poster img{width:100%;aspect-ratio:2/3;object-fit:cover}

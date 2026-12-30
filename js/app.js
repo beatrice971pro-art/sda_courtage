@@ -68,6 +68,8 @@
     return `${prefix}-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   };
   SDA.offre = (id) => SDA.OFFRES.find((o) => o.id === id);
+  /* Adresse de la page d'une offre (offre.html?id=… pour une offre créée dans l'espace équipe) */
+  SDA.offreUrl = (id) => (SDA.PAGES || {})[id] || `offre.html?id=${encodeURIComponent(id)}`;
   SDA.param = (k) => new URLSearchParams(location.search).get(k);
   SDA.waLink = (txt) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
   SDA.mailTo = () => [C.email, C.email2].filter(Boolean).join(",");
@@ -167,8 +169,8 @@
       <em class="serif" style="font-size:18px;color:#FBF7F2">${C.slogan}.</em>
       <span style="font-size:14px">Courtier en assurances · Guadeloupe et Antilles</span>
     </div>
-    <div><h4>Particuliers</h4>${SDA.OFFRES.filter((o) => o.cat === "part").slice(0, 6).map((o) => `<a href="offre.html?id=${o.id}">${o.nom}</a>`).join("")}</div>
-    <div><h4>Professionnels</h4>${SDA.OFFRES.filter((o) => o.cat === "pro").map((o) => `<a href="offre.html?id=${o.id}">${o.nom}</a>`).join("")}<h4 style="margin-top:20px">En ligne</h4><a href="devis.html">Demander un devis</a><a href="assurances.html">Souscrire en ligne</a><a href="agence.html#rdv">Prendre rendez-vous</a></div>
+    <div><h4>Particuliers</h4>${SDA.OFFRES.filter((o) => o.cat === "part").slice(0, 6).map((o) => `<a href="${SDA.offreUrl(o.id)}">${o.nom}</a>`).join("")}</div>
+    <div><h4>Professionnels</h4>${SDA.OFFRES.filter((o) => o.cat === "pro").map((o) => `<a href="${SDA.offreUrl(o.id)}">${o.nom}</a>`).join("")}<h4 style="margin-top:20px">En ligne</h4><a href="devis.html">Demander un devis</a><a href="assurances.html">Souscrire en ligne</a><a href="agence.html#rdv">Prendre rendez-vous</a></div>
     <div><h4>Contact</h4><span style="display:block;padding:4px 0">${C.adresse.join("<br>")}</span><a href="tel:${C.telFixeIntl}">${C.telFixe}</a><a href="tel:${C.telMobileIntl}">${C.telMobile}</a>${[C.email, C.email2].filter(Boolean).map((e) => `<a href="mailto:${e}">${e}</a>`).join("")}</div>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} ${C.nom} · ${C.forme || ""} · ${C.rcs || "SIREN " + C.siren} · Intermédiaire en assurances immatriculé à l'ORIAS n° ${C.orias} (www.orias.fr)</span>
@@ -209,12 +211,12 @@
 
   /* Carte d'offre réutilisable */
   SDA.offerCard = (o) => `<article class="card">
-    <a class="thumb" href="offre.html?id=${o.id}" tabindex="-1" aria-hidden="true"><img src="${o.img}" alt="" loading="lazy"></a>
+    <a class="thumb" href="${SDA.offreUrl(o.id)}" tabindex="-1" aria-hidden="true"><img src="${o.img}" alt="" loading="lazy"></a>
     <div class="body">
       <span class="row" style="gap:6px"><span class="tag ${o.cat === "pro" ? "pro" : ""}">${esc(o.tag)}</span>${SDA.promoActive && SDA.promoActive(o) ? `<span class="tag ok">${esc(SDA.promoActive(o).titre)}</span>` : ""}</span>
-      <h3><a href="offre.html?id=${o.id}" style="color:inherit;text-decoration:none">${esc(o.nom)}</a></h3>
+      <h3><a href="${SDA.offreUrl(o.id)}" style="color:inherit;text-decoration:none">${esc(o.nom)}</a></h3>
       <p>${esc(o.resume)}</p>
-      <div class="actions"><a class="btn btn-red btn-sm" href="souscrire.html?offre=${o.id}">Souscrire</a><a class="btn btn-line btn-sm" href="devis.html?offre=${o.id}">Devis</a><a class="btn btn-sm" href="offre.html?id=${o.id}" style="color:var(--ink)">Détails →</a></div>
+      <div class="actions"><a class="btn btn-red btn-sm" href="souscrire.html?offre=${o.id}">Souscrire</a><a class="btn btn-line btn-sm" href="devis.html?offre=${o.id}">Devis</a><a class="btn btn-sm" href="${SDA.offreUrl(o.id)}" style="color:var(--ink)">Détails →</a></div>
     </div></article>`;
 
   /* Validation de formulaire commune */

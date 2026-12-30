@@ -42,9 +42,24 @@ SDA.FERMETURES = [
    actif : false pour masquer une alerte sans la supprimer. */
 SDA.ALERTES = [
   { id: "a1", type: "info", titre: "Nouveau :", texte: "faites votre demande de devis et souscrivez en ligne, 24h/24.", lien: "devis.html", lienTexte: "Demander un devis", debut: "", fin: "", actif: true },
-  { id: "jeu-noel-2026", type: "promo", titre: "Jeu concours de Noël :", texte: "du 14 au 31 décembre, souscrivez un contrat Sakifo Obsèques et participez automatiquement au tirage au sort du 31 décembre.", lien: "offre.html?id=obseques", lienTexte: "Je participe", debut: "2026-12-12", fin: "2026-12-31", actif: true },
+  { id: "jeu-noel-2026", type: "promo", titre: "Jeu concours de Noël :", texte: "du 14 au 31 décembre, souscrivez un contrat Sakifo Obsèques et participez automatiquement au tirage au sort du 31 décembre.", lien: "contrat-obseques.html", lienTexte: "Je participe", debut: "2026-12-12", fin: "2026-12-31", actif: true },
   { id: "a2", type: "vigilance", titre: "Saison cyclonique :", texte: "vérifiez vos garanties catastrophes naturelles habitation et auto.", lien: "assurances.html?cat=part", lienTexte: "En savoir plus", debut: "2026-06-01", fin: "2026-11-30", actif: true }
 ];
+
+/* Adresse de la page de chaque assurance (identifiant de l'offre : fichier).
+   Après une modification des offres dans ce fichier : node outils/generer-offres.mjs */
+SDA.PAGES = {
+  auto: "assurance-auto.html",
+  malus: "assurance-auto-malus-resilie.html",
+  habitation: "assurance-habitation.html",
+  sante: "mutuelle-sante.html",
+  prevoyance: "assurance-prevoyance.html",
+  obseques: "contrat-obseques.html",
+  voyage: "assurance-voyage.html",
+  decennale: "assurance-decennale.html",
+  rcpro: "assurance-rc-professionnelle.html",
+  flotte: "assurance-flotte-location.html"
+};
 
 SDA.OFFRES = [
   {

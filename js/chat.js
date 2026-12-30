@@ -65,7 +65,7 @@
     lastOffre = o.id;
     return {
       html: `<b>${esc(o.nom)}</b> — ${esc(o.resume)}<br><span class="cb-sub">Pièces pour souscrire :</span><ul>${o.pieces.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-        <div class="cb-acts">${link(`devis.html?offre=${o.id}`, "Devis gratuit", "pri")}${link(`souscrire.html?offre=${o.id}`, "Souscrire")}${link(`offre.html?id=${o.id}`, "Voir la fiche")}</div>`,
+        <div class="cb-acts">${link(`devis.html?offre=${o.id}`, "Devis gratuit", "pri")}${link(`souscrire.html?offre=${o.id}`, "Souscrire")}${link(SDA.offreUrl(o.id), "Voir la fiche")}</div>`,
       chips: ["Combien ça coûte ?", "Parler à un conseiller", "Autre assurance"]
     };
   };

@@ -607,7 +607,7 @@
           <details class="item ${cfg.off && cfg.off(x) ? "off" : ""}" data-i="${i}" ${x.__open ? "open" : ""}>
             <summary>${cfg.img ? `<img src="${esc(cfg.img(x) || "")}" alt="">` : ""}<span class="t">${esc(cfg.label(x))}</span>
               <span class="tools"><button type="button" data-mv="-1" aria-label="Monter" title="Monter">↑</button><button type="button" data-mv="1" aria-label="Descendre" title="Descendre">↓</button><button type="button" class="del" data-del aria-label="Supprimer" title="Supprimer">✕</button></span></summary>
-            <div class="body"><div class="fgrid">${cfg.fields.map((f) => fieldHTML(f, x, i)).join("")}</div>${key === "offres" ? `<p class="hint">Identifiant (adresse de la fiche) : <code>offre.html?id=${esc(x.id)}</code></p>` : ""}</div>
+            <div class="body"><div class="fgrid">${cfg.fields.map((f) => fieldHTML(f, x, i)).join("")}</div>${key === "offres" ? `<p class="hint">Identifiant (adresse de la fiche) : <code>${esc((SDA.PAGES || {})[x.id] || "offre.html?id=" + x.id)}</code></p>` : ""}</div>
           </details>`).join("") || '<div class="empty panel-sm">Aucun élément.</div>'}</div>
         <div class="v-bar"><span class="dirty" id="l-dirty" ${dirty ? "" : "hidden"}>Modifications non enregistrées</span>
           <button class="btn btn-line btn-sm" id="l-cancel">Annuler les modifications</button><button class="btn btn-red" id="l-save">Enregistrer et publier</button></div>`;
